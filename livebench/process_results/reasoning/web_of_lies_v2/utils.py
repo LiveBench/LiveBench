@@ -2,6 +2,11 @@ import re
 import itertools
 from livebench.process_results.util import last_boxed_only_string, remove_boxed
 
+
+def normalize_answer(answer: str) -> str:
+    """'Yes,No, **yes**.' -> 'yes, no, yes': case, spacing and stray markup are not part of the answer."""
+    return ", ".join(word.strip().strip("*`.").strip().lower() for word in answer.split(","))
+
 def web_of_lies_process_results(ground_truth: str, llm_answer: str, debug=False) -> int:
 
     score = 0
@@ -51,19 +56,22 @@ def web_of_lies_process_results(ground_truth: str, llm_answer: str, debug=False)
         final_comb = None
         final_comb_index = -1
         for comb in combs:
-            index = llm_answer.lower().find(', '.join(comb))
+            index = llm_answer.lower().rfind(', '.join(comb))  # the last occurrence is the final answer
             if index != -1 and index > final_comb_index:
                 final_comb = comb
                 final_comb_index = index
         if final_comb is not None:
             parsed_answer = ', '.join(final_comb)
     
+    if parsed_answer:
+        parsed_answer = normalize_answer(parsed_answer)
+
     # Check if parsed_answer is an exact match of ground_truth
-    if parsed_answer and parsed_answer == ground_truth.lower():
+    if parsed_answer and parsed_answer == normalize_answer(ground_truth):
         score = 1
 
     # Check if parsed_answer contains the ground_truth
-    if parsed_answer and parsed_answer.count("yes") + parsed_answer.count("no") + parsed_answer.count("unknown") == 3 and ground_truth.lower() in parsed_answer:
+    if parsed_answer and parsed_answer.count("yes") + parsed_answer.count("no") + parsed_answer.count("unknown") == 3 and normalize_answer(ground_truth) in parsed_answer:
         score = 1
 
     if debug and score == 0:

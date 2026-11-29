@@ -16,11 +16,16 @@ def spatial_process_results(ground_truth: str, llm_answer: str, debug=False) -> 
     bold_words = re.findall(r'\*\*([^\*]+)\*\*', llm_answer)
     score = 0
 
-    # allow the answer to be within the last 3 bolded words
+    # the answer is the last bolded span, skipping labels such as "**Final answer:**". Accepting any of the
+    # last three spans gave credit to a response that bolded several candidates ("**2**, **3** or **4**")
+    # or a draft it later withdrew.
     words_to_check = []
-    for i in range(3):
-        if bold_words and len(bold_words) > i:
-            words_to_check.append(bold_words[-i-1].strip().lower())
+    for word in reversed(bold_words):
+        word = word.strip().lower()
+        if word.endswith(':') or word in ('answer', 'final answer', 'the answer', 'solution'):
+            continue
+        words_to_check.append(word.rstrip('.').strip())
+        break
 
     for i, word in enumerate(words_to_check):
         if word == ground_truth.strip().lower():
