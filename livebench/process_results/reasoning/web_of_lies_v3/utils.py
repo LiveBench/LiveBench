@@ -2,6 +2,11 @@ import re
 import itertools
 from livebench.process_results.util import last_boxed_only_string, remove_boxed
 
+
+def normalize_answer(answer: str) -> str:
+    """'Yes,No, **yes**.' -> 'yes, no, yes': case, spacing and stray markup are not part of the answer."""
+    return ", ".join(word.strip().strip("*`.").strip().lower() for word in answer.split(","))
+
 def web_of_lies_v3_process_results(ground_truth: str, llm_answer: str, debug=False) -> float:
     score = 0
     parsed_answer = None
@@ -48,7 +53,7 @@ def web_of_lies_v3_process_results(ground_truth: str, llm_answer: str, debug=Fal
         final_comb = None
         final_comb_index = -1
         for comb in combs:
-            index = llm_answer.lower().find(', '.join(comb))
+            index = llm_answer.lower().rfind(', '.join(comb))  # the last occurrence is the final answer
             if index != -1 and index > final_comb_index:
                 final_comb = comb
                 final_comb_index = index
@@ -59,8 +64,8 @@ def web_of_lies_v3_process_results(ground_truth: str, llm_answer: str, debug=Fal
     if parsed_answer is None:
         score = 0
     else:
-        parsed_answer_list = parsed_answer.split(',')
-        ground_truth_list = ground_truth.split(',')
+        parsed_answer_list = normalize_answer(parsed_answer).split(', ')
+        ground_truth_list = normalize_answer(ground_truth).split(', ')
 
         num_correct = 0
         total = len(ground_truth_list)
