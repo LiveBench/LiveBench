@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SKIP_DIRS = {'.git', '__pycache__', 'node_modules', '.venv', 'venv', 'runs', 'livebench.egg-info', 'build', 'dist'}
 # LiveBench v1, frozen in v1/: published before 2.0 and never changed since, so it is not checked again.
 FROZEN_DIR = 'v1'
-# The tag v1's history ends at. Commits up to it were public before 2.0; the identity check starts after it.
+# The tag v1's history ends at. Commits up to it were public before 2.0, so the identity check never reads them.
 FROZEN_TAG = 'v1-final'
 SKIP_SUFFIXES = {'.png', '.jpg', '.jpeg', '.gif', '.pdf', '.pyc'}
 # Archives are opened and every member is checked: its path and, when it is text, its contents.
@@ -47,7 +47,7 @@ ALLOW: dict[str, set[str]] = {
 }
 # Whole lines exempt by pattern: the paper's published author list in the README's citation.
 ALLOW_LINES: dict[str, re.Pattern] = {'README.md': re.compile(r'^\s*author=\{')}
-# Every commit after v1-final must use this address (set it with git config user.email).
+# Every commit you are about to push must use this address (set it with git config user.email).
 ALLOWED_GIT_EMAIL = '@users.noreply.github.com>'
 # Maintainers who commit under their own GitHub account: exempt from the denylist, which may match their names.
 ALLOWED_GIT_IDENTITIES = {'anandnara-abacus <220672162+anandnara-abacus@users.noreply.github.com>'}
@@ -55,14 +55,15 @@ PATTERN = re.compile('|'.join(f'(?:{p})' for p in DENY), re.I)
 
 
 def check_git_identity() -> int:
-    """Commit authors and committers are published too: no personal or company addresses. Checks the history of the
-    current branch after the tag v1-final (all of it when the tag is absent)."""
+    """Commit authors and committers are published too: no personal or company addresses. Checks the commits of the
+    current branch that are not on any remote yet, since those are the ones a push would publish. Commits already
+    published (merges GitHub records with the merger's address, contributors' own commits) are not checked."""
     import subprocess
     git = ['git', '-C', str(ROOT)]
     try:
         tagged = subprocess.run(git + ['rev-parse', '-q', '--verify', f'refs/tags/{FROZEN_TAG}'],
                                 capture_output=True).returncode == 0
-        since = ['--not', FROZEN_TAG] if tagged else []
+        since = ['--not', '--remotes'] + ([FROZEN_TAG] if tagged else [])
         out = subprocess.run(git + ['log', 'HEAD', '--format=%an <%ae>%n%cn <%ce>'] + since,
                              capture_output=True, text=True, check=True).stdout
     except (OSError, subprocess.CalledProcessError):
