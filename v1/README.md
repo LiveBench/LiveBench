@@ -1,5 +1,10 @@
 # LiveBench
 
+> **LiveBench v1 is frozen.** This folder is v1 exactly as it was at the tag `v1-final`: it gets no fixes and no new
+> model configs. LiveBench 2.0 is at the root of this repository. To run v1, install it from this folder
+> (`cd v1 && pip install -e .`) in its own environment, since both versions use the package name `livebench`, or
+> check out the tag `v1-final`.
+
 ![Crates.io](https://img.shields.io/crates/l/Ap?color=orange)
 
 <p align="center">
