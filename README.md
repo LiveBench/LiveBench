@@ -1,217 +1,170 @@
 # LiveBench
 
-![Crates.io](https://img.shields.io/crates/l/Ap?color=orange)
-
 <p align="center">
     <a href="https://livebench.ai/">🏆 Leaderboard</a> •
-    <a href="https://huggingface.co/livebench">💻 Data </a> •
-    <a href="https://arxiv.org/abs/2406.19314">📝 Paper</a> 
+    <a href="https://huggingface.co/livebench">💻 v1 data</a> •
+    <a href="https://arxiv.org/abs/2406.19314">📝 Paper</a>
 </p>
 
-LiveBench appeared as a [Spotlight Paper](https://openreview.net/forum?id=sKYHBTAxVa) in ICLR 2025.
+LiveBench measures language models on work that has a checkable result. LiveBench 2.0, the board on
+[livebench.ai](https://livebench.ai), measures models as agents: a model gets a Linux sandbox, a fixed set of tools and
+a task, and works alone until it stops or runs out of turns. A grader then scores what it left behind.
 
-Top models as of 30th September 2024 (for a full up-to-date leaderboard, see [here](https://livebench.ai/)):
+This repository holds what you need to run it yourself: the harness, the sandbox image, the graders, one example
+task per category and a small demo suite. The scored task sets are not here, because a public task is a contaminated
+task. The examples are tasks retired from the scored set or already-public LiveBench questions, except coding's, which
+was written for this release because the scored coding tasks are built on a private codebase.
 
-![image](assets/livebench-2024-09-30.png)
+LiveBench v1, the one-shot question benchmark (ICLR 2025), is frozen in `v1/` and at the tag `v1-final`. Its Data
+Analysis and Reasoning suites carry on in 2.0, graded by v1's own scorers.
 
-Please see the [changelog](changelog.md) for details about each LiveBench release.
+## Quick start
 
-## Table of Contents
-
-- [Introduction](#introduction)
-- [Installation Quickstart](#installation-quickstart)
-- [Usage](#usage)
-- [Data](#data)
-- [Adding New Questions](#adding-new-questions)
-- [Evaluating New Models and Configuring API Parameters](#evaluating-new-models-and-configuring-api-parameters)
-- [Documentation](#documentation)
-- [Citation](#citation)
-
-## Introduction
-
-Introducing LiveBench: a benchmark for LLMs designed with test set contamination and objective evaluation in mind.
-
-LiveBench has the following properties:
-
-* LiveBench is designed to limit potential contamination by releasing new questions monthly, as well as having questions based on recently-released datasets, arXiv papers, news articles, and IMDb movie synopses.
-* Each question has verifiable, objective ground-truth answers, allowing hard questions to be scored accurately and automatically, without the use of an LLM judge.
-* LiveBench currently contains a set of 18 diverse tasks across 6 categories, and we will release new, harder tasks over time.
-
-**We will evaluate your model!** Open an [issue](https://github.com/LiveBench/LiveBench/issues) or email us at [livebench@livebench.ai](mailto:livebench@livebench.ai)!
-
-## Installation Quickstart
-
-We recommend using a virtual environment to install LiveBench.
-```bash
-python -m venv .venv
-source .venv/bin/activate
-```
-
-To generate answers with API models (i.e. with `gen_api_answer.py`), conduct judgments, and show results:
+Requirements: Python 3.12 and Docker on an x86-64 (amd64) machine. The images are amd64 only: on an Apple Silicon Mac
+Docker runs them under emulation, which is slow and may not work for every category.
 
 ```bash
-cd LiveBench
-pip install -e .
+git clone https://github.com/LiveBench/LiveBench.git && cd LiveBench
+pip install -e . -c constraints.txt          # constraints.txt pins litellm, and the harness checks the version
+docker pull ghcr.io/livebench/livebench-sandbox@sha256:74faa9b1daefc4a9b4e2fdee80a30f2103288eb26aa1bd12f2ddb76915b35473
+docker tag ghcr.io/livebench/livebench-sandbox@sha256:74faa9b1daefc4a9b4e2fdee80a30f2103288eb26aa1bd12f2ddb76915b35473 livebench-sandbox:dev
+
+export OPENAI_API_KEY=...                    # or ANTHROPIC_API_KEY / GEMINI_API_KEY, to match the model config
+python -m livebench.harness.run --suite demo --model models/example-openai.json \
+    --docker --image livebench-sandbox:dev --judge
 ```
 
-To score results on the coding tasks (code_completion and code_generation), you will also need to install the required dependencies:
-```bash
-cd livebench/code_runner
-pip install -r requirements_eval.txt
+`--suite` names the set of tasks to run; `demo` is three small tasks (`tasks/demo/README.md`) that take a few minutes.
+The run ends with the scores, for example:
+
+```
+demo: overall 100.0 over 3 task(s)
+  catalog_lookup: 100.0
+  fix_interval_merge: 100.0
+  log_triage: 100.0
 ```
 
-Note that, to evaluate the agentic coding questions, you will need docker installed and available (i.e. the command `docker --version` should work).
-This will be checked prior to such tasks being run.
-
-**Note about local models**: Local model inference is unmaintained. We highly recommend serving your model on an OpenAI compatible API using [vllm](https://github.com/vllm-project/vllm) and performing inference using `run_livebench.py`.
-
-Our repo contains code from [LiveCodeBench](https://github.com/LiveCodeBench/LiveCodeBench) and [IFEval](https://github.com/Rohan2002/IFEval?tab=readme-ov-file).
-
-## Usage
-
-```bash
-cd livebench
-```
-
-### Running Evaluations
-
-The simplest way to run LiveBench inference and scoring is using the `run_livebench.py` script, which handles the entire evaluation pipeline including generating answers, scoring them, and showing results.
-
-Basic usage:
-```bash
-python run_livebench.py --model gpt-4o --bench-name live_bench/coding --livebench-release-option 2024-11-25
-```
-
-Some common options:
-- `--bench-name`: Specify which subset(s) of questions to use (e.g. `live_bench` for all questions, `live_bench/coding` for coding tasks only)
-- `--model`: The model to evaluate
-- `--max-tokens`: Maximum number of tokens in model responses (defaults to 4096 unless overriden for specific models)
-- `--api-base`: Custom API endpoint for OpenAI-compatible servers
-- `--api-key-name`: Environment variable name containing the API key (defaults to OPENAI_API_KEY for OpenAI models)
-- `--api-key`: Raw API key value
-- `--parallel-requests`: Number of concurrent API requests (for models with high rate limits)
-- `--resume`: Continue from a previous interrupted run
-- `--retry-failures`: Retry questions that failed in previous runs
-- `--livebench-release-option`: Evaluate questions from a specific LiveBench release
-
-Run `python run_livebench.py --help` to see all available options.
-
-When this is finished, follow along with [Viewing Results](#viewing-results) to view results.
-
-**Note: The current LiveBench release is 2025-04-25; however, not all questions for this release are public on Huggingface. In order to evaluate all categories, you will need to pass `--livebench-release-option 2024-11-25` to all scripts to use the most recent public questions.**
-
-**Note: Evaluation of the agentic coding tasks require the building of task-specific Docker images. Storing all of these images may take up to 150GB. Images are needed both for inference and evaluation. In the future we will work on optimizing the evaluation process for this task to minimize storage requirements.**
-
-#### Parallel Evaluation Options
-
-LiveBench provides two different arguments for parallelizing evaluations, which can be used independently or together:
-
-- `--mode parallel`: Runs separate tasks/categories in parallel by creating multiple tmux sessions. Each category or task runs in its own terminal session, allowing simultaneous evaluation across different benchmark subsets. This also parallelizes the ground truth evaluation phase. By default, this will create one session for each category; if `--bench-name` is supplied, there will be one session for each value of `--bench-name`.
-
-- `--parallel-requests`: Sets the number of concurrent questions to be answered within a single task evaluation instance. This controls how many API requests are made simultaneously for a specific task.
-
-**When to use which option:**
-
-- **For high rate limits (e.g., commercial APIs with high throughput):**
-  - Use both options together for maximum throughput when evaluating the full benchmark.
-  - For example: `python run_livebench.py --model gpt-4o --bench-name live_bench --mode parallel --parallel-requests 10`
-
-- **For lower rate limits:**
-  - When running the entire LiveBench suite, `--mode parallel` is recommended to parallelize across categories, even if `--parallel-requests` must be kept low.
-  - For small subsets of tasks, `--parallel-requests` may be more efficient as the overhead of creating multiple tmux sessions provides less benefit.
-  - Example for lower rate limits on full benchmark: `python run_livebench.py --model claude-3-5-sonnet --bench-name live_bench --mode parallel --parallel-requests 2`
-
-- **For single task evaluation:**
-  - When running just one or two tasks, use only `--parallel-requests`: `python run_livebench.py --model gpt-4o --bench-name live_bench/coding --parallel-requests 10`
-
-Note that `--mode parallel` requires tmux to be installed on your system. The number of tmux sessions created will depend on the number of categories or tasks being evaluated.
-
-### Viewing Results
-
-You can view the results of your evaluations using the `show_livebench_result.py` script:
+**On a cloud VM** (AWS, GCP, Azure) a run can stop with "sandbox can reach cloud credentials ... refusing to run the
+task". The harness refuses a sandbox that can reach the cloud's metadata service, where it could pick up the machine's
+credentials. Block it on the host once, then run again:
 
 ```bash
-python show_livebench_result.py --bench-name <bench-name> --model-list <model-list> --question-source <question-source> --livebench-release-option 2024-11-25
+sudo iptables -I DOCKER-USER -d 169.254.169.254 -j REJECT
 ```
 
-`<model-list>` is a space-separated list of model IDs to show. For example, to show the results of gpt-4o and claude-3-5-sonnet on coding tasks, run:
+To build the image yourself instead of pulling it (about 8.5 GB), see `sandbox/README.md`.
+
+A run writes `runs/<suite>/<label>/`: `manifest.json`, `results.jsonl` (one row per task), each task's transcript and
+the exact messages sent to the model, and `eval.json` with the score.
+
+No API key? The tests drive the whole stack (CLI, loop, model layer, tools, grading) with a scripted fake model and a
+sandbox server running on the host:
+
 ```bash
-python show_livebench_result.py --bench-name live_bench/coding --model-list gpt-4o claude-3-5-sonnet
+pip install -e '.[test]' -c constraints.txt
+python -m playwright install --with-deps chromium    # the design tests render PDFs in Chromium (installs its system libraries via sudo)
+python -m pytest
+LIVEBENCH_TEST_SANDBOX_IMAGE=livebench-sandbox:dev python -m pytest     # the same tests against the real image
 ```
 
-Multiple `--bench-name` values can be provided to see scores on specific subsets of benchmarks:
-```bash
-python show_livebench_result.py --bench-name live_bench/coding live_bench/math --model-list gpt-4o
-```
+## Categories
 
-If no `--model-list` argument is provided, all models will be shown. The `--question-source` argument defaults to `huggingface` but should match what was used during evaluation, as should `--livebench-release-option`.
+| Category | Run with | Example task |
+|----------|----------|--------------|
+| data_analysis | `python -m livebench.runners.quiz --suite data_analysis` | `tablereformat`: a CSV table to JSON |
+| reasoning | `python -m livebench.runners.quiz --suite reasoning` | `spatial`: how many triangles two cuts leave |
+| coding | `python -m livebench.harness.run --suite coding` | `retry_sleeps_after_last_attempt`: fix two bugs in a retry library |
+| browser | `python -m livebench.harness.run --suite browser` | `c28_atlas_workload_rollup`: a workload rollup across three boards of a kanban app, through the browser only |
+| design | `python -m livebench.harness.run --suite design` | `pdf_menu_v1`: a restaurant's menu card as a PDF |
+| research | `python -m livebench.harness.run --suite research` | `residue_limit_v3`: a compliance note written from eleven seed files |
+| long_agentic (CLI) | `python -m livebench.harness.run --suite cli_longitudinal` | `coldchain`: a cold-chain checker run over four simulated weeks |
+| long_agentic (app) | `python -m livebench.harness.run --suite long_agentic_app` | `giftaid`: four turns of features on a Next.js + Postgres app |
 
-The leaderboard will be displayed in the terminal. You can also find the breakdown by category in `all_groups.csv` and by task in `all_tasks.csv`.
+The `--suite` value is not always the category's name: long_agentic has two suites, `cli_longitudinal` and
+`long_agentic_app`. Each `harness.run` line also takes `--model`, `--docker --image ...` and `--judge` as in the quick start. Browser and
+long_agentic (app) need the app image (`sandbox/app/README.md`). How each category is graded is in
+`livebench/judges/README.md`, and each example task in its category's README under `tasks/`.
 
-### Error Checking
+Keys some categories need besides the model's own. `run` checks them before the first task and refuses to start
+without them, since every task would otherwise end unmeasured and score 0:
 
-The `scripts/error_check.py` script will print out questions for which a model's output is `$ERROR$`, which indicates repeated API call failures.
-You can use the `scripts/rerun_failed_questions.py` script to rerun the failed questions, or run `run_livebench.py` as normal with the `--resume` and `--retry-failures` arguments.
+- **design**: the grader's vision votes and strict review need `GEMINI_API_KEY` and `ANTHROPIC_API_KEY`.
+- **design and research**: the model's search tools need a search provider. Set `LIVEBENCH_SEARCH_PROVIDER` to brave,
+  serper, serpapi or exa, with that provider's key (`BRAVE_API_KEY`, `SERPER_API_KEY`, `SERPAPI_API_KEY`,
+  `EXA_API_KEY`), or to `fixture` with `LIVEBENCH_SEARCH_FIXTURE=<json>` for a frozen corpus. `residue_limit_v3` is
+  answered from its seed files alone, so its grade does not depend on the web.
 
-By default, LiveBench will retry API calls three times and will include a delay in between attempts to account for rate limits. If the errors seen during evaluation are due to rate limits, you may need to switch to `--mode single` or `--mode sequential` and decrease the value of `--parallel-requests`. If after multiple attempts, the model's output is still `$ERROR$`, it's likely that the question is triggering some content filter from the model's provider (Gemini models are particularly prone to this, with an error of `RECITATION`). In this case, there is not much that can be done. We consider such failures to be incorrect responses.
+## Repository layout
 
-## Data
-The questions for each of the categories can be found below:
-- [Reasoning](https://huggingface.co/datasets/livebench/reasoning)
-- [Math](https://huggingface.co/datasets/livebench/math)
-- [Coding](https://huggingface.co/datasets/livebench/coding)
-- [Language](https://huggingface.co/datasets/livebench/language)
-- [Data Analysis](https://huggingface.co/datasets/livebench/data_analysis)
-- [Instruction Following](https://huggingface.co/datasets/livebench/instruction_following)
+| Path | What | Read |
+|------|------|------|
+| `livebench/harness/` | The agent loop, the model layer, the tools, the sandbox client, and the `run` and `judge` commands | `livebench/harness/README.md` |
+| `livebench/runners/` | The suites, one per kind of task, and how to write your own | `livebench/runners/README.md` |
+| `livebench/judges/` | The graders, one per category | `livebench/judges/README.md` |
+| `sandbox/` | The sandbox image and the HTTP API server inside it | `sandbox/README.md` |
+| `tasks/` | The example tasks and the demo suite | `tasks/README.md` |
+| `models/` | Example model configs | `models/README.md` |
+| `tests/` | End-to-end and grader tests, runnable without an API key | `tests/README.md` |
+| `scripts/` | `scrub_check.py`, a maintainers' check that nothing unpublishable is in the tree | `scripts/README.md` |
+| `.github/ISSUE_TEMPLATE/` | The model request and bug report forms | `CONTRIBUTING.md` |
 
-Also available are the [model answers](https://huggingface.co/datasets/livebench/model_answer) and the [model judgments](https://huggingface.co/datasets/livebench/model_judgment).
+## Models
 
-To download the `question.jsonl` files (for inspection) and answer/judgment files from the leaderboard, use
-```bash
-python download_questions.py
-python download_leaderboard.py
-```
+`--model` takes a JSON config file, a key under `models/`, or inline JSON. API keys come from the environment, never
+from these files. `models/README.md` lists the fields and the examples.
 
-Questions will be downloaded to `livebench/data/<category>/question.jsonl`.
+## Getting a model on the leaderboard
 
-## Evaluating New Questions
-If you want to create your own set of questions, or try out different prompts, etc, follow these steps:
+We run every model on the board ourselves, on the private task set. To ask for one, open a model request issue (one
+per model; add a 👍 to an existing request instead of repeating it) or email livebench@livebench.ai.
+`CONTRIBUTING.md` says what a model needs, how we choose, and how to report a bug or send a pull request.
 
-- Create a `question.jsonl` file with the following path (or, run `python download_questions.py` and update the downloaded file): `livebench/data/live_bench/<category>/<task>/question.jsonl`. For example, `livebench/data/reasoning/web_of_lies_new_prompt/question.jsonl`. Here is an example of the format for `question.jsonl` (it's the first few questions from [web_of_lies_v2](https://huggingface.co/datasets/livebench/reasoning)):
+## Reproducing a score
 
-```jsonl
-{"question_id": "0daa7ca38beec4441b9d5c04d0b98912322926f0a3ac28a5097889d4ed83506f", "category": "reasoning", "ground_truth": "no, yes, yes", "turns": ["In this question, assume each person either always tells the truth or always lies. Tala is at the movie theater. The person at the restaurant says the person at the aquarium lies. Ayaan is at the aquarium. Ryan is at the botanical garden. The person at the park says the person at the art gallery lies. The person at the museum tells the truth. Zara is at the museum. Jake is at the art gallery. The person at the art gallery says the person at the theater lies. Beatriz is at the park. The person at the movie theater says the person at the train station lies. Nadia is at the campground. The person at the campground says the person at the art gallery tells the truth. The person at the theater lies. The person at the amusement park says the person at the aquarium tells the truth. Grace is at the restaurant. The person at the aquarium thinks their friend is lying. Nia is at the theater. Kehinde is at the train station. The person at the theater thinks their friend is lying. The person at the botanical garden says the person at the train station tells the truth. The person at the aquarium says the person at the campground tells the truth. The person at the aquarium saw a firetruck. The person at the train station says the person at the amusement park lies. Mateo is at the amusement park. Does the person at the train station tell the truth? Does the person at the amusement park tell the truth? Does the person at the aquarium tell the truth? Think step by step, and then put your answer in **bold** as a list of three words, yes or no (for example, **yes, no, yes**). If you don't know, guess."], "task": "web_of_lies_v2"}
-```
+Scores are comparable only within one harness version, one sandbox image and one task set. Every result row records
+where it came from: the model config, the sandbox image, the harness commit (with a `dirty` flag for local edits) and
+the litellm version. To publish a number, state the release tag, the image digest (`docker inspect --format
+'{{index .RepoDigests 0}}'`, not a tag, which can move) and the task set, and keep the rows. A change that can move a
+score (the loop's policy, a tool's behaviour, a grader) is called out in `changelog.md`.
 
-- If adding a new task, create a new scoring method in the `process_results` folder. If it is similar to an existing task, you can copy that task's scoring function. For example, `livebench/process_results/reasoning/web_of_lies_new_prompt/utils.py` can be a copy of the `web_of_lies_v2` scoring method.
-- Add the scoring function to `gen_ground_truth_judgment.py` [here](https://github.com/LiveBench/LiveBench/blob/93e3a7d4fa5bb164ef4cb58f67683e4e54554af9/livebench/gen_ground_truth_judgment.py#L124).
+The images for this release:
 
-- Run and score models using `--question-source jsonl` and specifying your task. For example: 
-```bash 
-python gen_api_answer.py --bench-name live_bench/reasoning/web_of_lies_new_prompt --model claude-3-5-sonnet --question-source jsonl
-python gen_ground_truth_judgment.py --bench-name live_bench/reasoning/web_of_lies_new_prompt --question-source jsonl
-python show_livebench_result.py --bench-name live_bench/reasoning/web_of_lies_new_prompt
-```
+| Image | Digest |
+|-------|--------|
+| `ghcr.io/livebench/livebench-sandbox` | `sha256:74faa9b1daefc4a9b4e2fdee80a30f2103288eb26aa1bd12f2ddb76915b35473` |
+| `ghcr.io/livebench/livebench-sandbox-app` (browser and long_agentic app) | `sha256:a44882928b192e0c76bfdec91de39f687ac24fbe06f12ca9f0badca2c6352d5b` |
 
-## Evaluating New Models and Configuring API Parametersdee
+Research against a live search provider is not frozen, because the web changes. Use the `fixture` provider for runs
+that must reproduce exactly.
 
-Any API-based model for which there is an OpenAI compatible endpoint should work out of the box using the `--api-base` and `--api-key` (or `--api-key-name`) arguments. If you'd like to override the name of the model for local files (e.g. saving it as `deepseek-v3` instead of `deepseek-chat`), use the `--model-display-name` argument. You can also override values for temperature and max tokens using the `--force-temperature` and `--max-tokens` arguments, respectively.
+## Security
 
-If you'd like to have persistent model configuration without needing to specify command-line arguments, you can create a model configuration document in a yaml file in `livebench/model/model_configs`. See the other files there for examples of the necessary format. Important values are `model_display_name`, which determines the answer .jsonl file name and model ID used for other scripts, and `api_name`, which provides a mapping between API providers and names for the model in that API. For instance, Deepseek R1 can be evaluated using the Deepseek API with a name of `deepseek-reasoner` and the Together API with a name of `deepseek-ai/deepseek-r1`. `api_kwargs` allows you to set overrides for parameters such as temperature, max tokens, and top p, for all providers or for specific ones. Once this is set, you can use `--model <model_name>` with the `model_display_name` value you put in the yaml document when running `run_livebench.py`.
+Report a security problem privately, through GitHub's private vulnerability reporting on this repository, not in a
+public issue (`SECURITY.md`).
 
-When performing inference, use the `--model-provider-override` argument to override the provider you'd like to use for the model.
+The model under test controls a shell, so treat the sandbox as hostile:
 
-We have also implemented inference for Anthropic, Cohere, Mistral, Together, and Google models, so those should also all work immediately either by using `--model-provider-override` or adding a new entry to the appropriate configuration file.
+- **No credentials in reach.** Block the cloud metadata service (169.254.169.254) and pass no credentials into the
+  container. The harness probes every sandbox and refuses one that can obtain credentials.
+- **Graders go in after the model is done.** Answer keys and grader code never enter the sandbox before the model's
+  last turn.
+- **Files read out of a sandbox are untrusted.** Reads are size-capped and never follow symlinks.
+- **API keys stay on the host.** A model config names the environment variable holding its key.
 
-If you'd like to use a model with a new provider that is not OpenAI-compatible, you will need to implement a new completions function in `completions.py` and add it to `get_api_function` in that file; then, you can use it in your model configuration.
+`sandbox/README.md` covers the image's own security model and how to restrict network access.
 
-## Documentation
-Here, we describe our dataset documentation. This information is also available in our paper.
-- [Author Responsibility](docs/AUTHOR_RESPONSIBILITY.md)
-- [Code of Conduct](docs/CODE_OF_CONDUCT.md)
-- [Contributing](docs/CONTRIBUTING.md)
-- [Datasheet for LiveBench](docs/DATASHEET.md)
-- [Maintenance Plan](docs/MAINTENANCE_PLAN.md)
+## License
+
+The code, the sandbox image's own files and the example tasks in `tasks/` are released under the Apache License 2.0;
+see `LICENSE`. `NOTICE` lists the third-party code and licences in the repository and in the sandbox image. One
+exception: `tasks/data_analysis/tablereformat` is a LiveBench v1 question whose table comes from a public dataset and
+keeps that dataset's terms.
+
+The scored task sets behind the leaderboard are private and are not released.
+
+The published leaderboard results (the scores on [livebench.ai](https://livebench.ai) and the release files behind
+them) are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): you can display, copy, redistribute
+and build on them, including in derived indexes and APIs, as long as you credit LiveBench and link to livebench.ai.
 
 ## Citation
 

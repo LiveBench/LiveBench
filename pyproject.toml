@@ -1,40 +1,55 @@
 [build-system]
-requires = [
-    "setuptools>=61.0",
-]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "livebench"
-version = "0.0.4"
-description = "A living benchmark for large language models."
+version = "2.0.0"
+description = "LiveBench 2.0: the agent harness, sandbox image and graders behind livebench.ai."
 readme = "README.md"
-requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.12"
 classifiers = [
     "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: Apache Software License",
 ]
+# Exact versions are in constraints.txt: pip install -e . -c constraints.txt
 dependencies = [
-    "anthropic>=0.3", "datasets", "httpx", "immutabledict", "langdetect", 
-    "levenshtein>=0.20.4", "nltk", "numpy", "openai", "google-genai", "together",
-    "pandas", "requests", "rich>=10.0.0",
-    "shortuuid", "sympy>=1.13", "tqdm>=4.62.1", "wheel", "tenacity", "lark", "latex2sympy2==1.9.1", "libtmux", "pyyaml", "dataclasses_json",
-    "docker", "gitpython", "toml", "PyGithub", "unidiff", "ruamel.yaml", "simple-parsing", "rich-argparse", "pydantic_settings", "litellm", "tabulate", "textual>=1.0.0", "jinja2",
-    "typer", "platformdirs", "prompt_toolkit", "emoji", "syllapy", "unicodedata2", "spacy",
-    # grading-sandbox deps: the coding grader executes model solutions with THIS
-    # interpreter (reliability_guard pre-imports matplotlib; solutions commonly import
-    # scipy/sortedcontainers). A venv without these false-zeros the coding category
-    # (measured 2026-08-22: coding graded 39.6 in a minimal venv vs its true 68.2).
-    "matplotlib", "scipy", "sortedcontainers"
+    "litellm",          # pinned in constraints.txt; the harness refuses any other version unless told why
+    "kubernetes>=29",   # the Kubernetes sandbox backend
+    "requests>=2.31",
+    "httpx",
+    "pillow",           # screenshot downscaling (livebench/harness/vision.py)
+    "numpy",            # the v1 Data Analysis / Reasoning scorers (livebench/judges/v1)
+    "pandas",           # the v1 tablejoin / tablereformat scorers
+    "pymupdf",          # reads and renders the design PDF on the runner (AGPL-3.0; see NOTICE)
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest",
+    "playwright",       # tests/test_design.py renders fixture HTML; those tests skip without it
 ]
 
 [project.urls]
-"Homepage" = "https://github.com/livebench/LiveBench"
-"Bug Tracker" = "https://github.com/livebench/LiveBench/issues"
+Homepage = "https://livebench.ai"
+Repository = "https://github.com/LiveBench/LiveBench"
+"Bug Tracker" = "https://github.com/LiveBench/LiveBench/issues"
 
+# Run from a checkout (pip install -e .): tasks/, models/ and sandbox/ live at the repository root, beside the package.
 [tool.setuptools.packages.find]
 include = ["livebench*"]
-exclude = ["notebooks*", "livebench.agentic_code_runner.data*"]
 
-[tool.wheel]
-exclude = ["notebooks"]
+[tool.setuptools.package-data]
+livebench = ["**/*.md", "**/*.json"]
+
+[tool.ruff]
+line-length = 125
+extend-exclude = ["tasks", "livebench/judges/v1"]   # task data, and the v1 scorers kept as upstream wrote them
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "B006", "B008"]
+ignore = ["E741"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

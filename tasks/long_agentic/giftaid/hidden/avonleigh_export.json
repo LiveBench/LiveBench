@@ -1,0 +1,2341 @@
+{
+ "campaigns": [
+  {
+   "code": "GEN",
+   "name": "General fund",
+   "startsOn": "2019-04-01",
+   "status": "open",
+   "targetPence": null
+  },
+  {
+   "code": "XMAS25",
+   "name": "Christmas appeal 2025",
+   "startsOn": "2025-11-01",
+   "status": "open",
+   "targetPence": null
+  },
+  {
+   "code": "LIGHTS",
+   "name": "Light up a life",
+   "startsOn": "2021-11-01",
+   "status": "open",
+   "targetPence": null
+  },
+  {
+   "code": "MINIBUS",
+   "name": "Day-care minibus",
+   "startsOn": "2025-01-01",
+   "status": "open",
+   "targetPence": 4500000
+  }
+ ],
+ "claims": [
+  {
+   "filedAt": "2025-04-22T10:00:00.000Z",
+   "items": [
+    {
+     "amountPence": 1000,
+     "gift": "AVG-018651",
+     "reliefPence": 250
+    },
+    {
+     "amountPence": 2000,
+     "gift": "AVG-019107",
+     "reliefPence": 500
+    },
+    {
+     "amountPence": 1500,
+     "gift": "AVG-019513",
+     "reliefPence": 375
+    },
+    {
+     "amountPence": 500,
+     "gift": "AVG-019657",
+     "reliefPence": 125
+    }
+   ],
+   "quarter": "2025-Q1",
+   "reference": "AV-GA-2025Q1",
+   "repayments": []
+  },
+  {
+   "filedAt": "2025-07-21T10:00:00.000Z",
+   "items": [
+    {
+     "amountPence": 1000,
+     "gift": "AVG-018495",
+     "reliefPence": 250
+    },
+    {
+     "amountPence": 3000,
+     "gift": "AVG-018799",
+     "reliefPence": 750
+    },
+    {
+     "amountPence": 1000,
+     "gift": "AVG-019761",
+     "reliefPence": 250
+    },
+    {
+     "amountPence": 1000,
+     "gift": "AVG-019977",
+     "reliefPence": 250
+    },
+    {
+     "amountPence": 2000,
+     "gift": "AVG-020151",
+     "reliefPence": 500
+    },
+    {
+     "amountPence": 7500,
+     "gift": "AVG-020278",
+     "reliefPence": 1875
+    }
+   ],
+   "quarter": "2025-Q2",
+   "reference": "AV-GA-2025Q2",
+   "repayments": []
+  },
+  {
+   "filedAt": "2025-10-20T10:00:00.000Z",
+   "items": [
+    {
+     "amountPence": 1000,
+     "gift": "AVG-018751",
+     "reliefPence": 250
+    },
+    {
+     "amountPence": 999,
+     "gift": "AVG-018816",
+     "reliefPence": 250
+    },
+    {
+     "amountPence": 7500,
+     "gift": "AVG-018934",
+     "reliefPence": 1875
+    },
+    {
+     "amountPence": 1500,
+     "gift": "AVG-018958",
+     "reliefPence": 375
+    },
+    {
+     "amountPence": 1000,
+     "gift": "AVG-019089",
+     "reliefPence": 250
+    },
+    {
+     "amountPence": 1000,
+     "gift": "AVG-019289",
+     "reliefPence": 250
+    },
+    {
+     "amountPence": 3000,
+     "gift": "AVG-019458",
+     "reliefPence": 750
+    },
+    {
+     "amountPence": 500,
+     "gift": "AVG-019678",
+     "reliefPence": 125
+    },
+    {
+     "amountPence": 2500,
+     "gift": "AVG-020328",
+     "reliefPence": 625
+    },
+    {
+     "amountPence": 3000,
+     "gift": "AVG-020396",
+     "reliefPence": 750
+    }
+   ],
+   "quarter": "2025-Q3",
+   "reference": "AV-GA-2025Q3",
+   "repayments": []
+  },
+  {
+   "filedAt": "2026-01-19T10:00:00.000Z",
+   "items": [
+    {
+     "amountPence": 1000,
+     "gift": "AVG-018337",
+     "reliefPence": 250
+    },
+    {
+     "amountPence": 2500,
+     "gift": "AVG-018399",
+     "reliefPence": 625
+    },
+    {
+     "amountPence": 3000,
+     "gift": "AVG-018707",
+     "reliefPence": 750
+    },
+    {
+     "amountPence": 3000,
+     "gift": "AVG-018737",
+     "reliefPence": 750
+    },
+    {
+     "amountPence": 1250,
+     "gift": "AVG-018776",
+     "reliefPence": 313
+    },
+    {
+     "amountPence": 500,
+     "gift": "AVG-018996",
+     "reliefPence": 125
+    },
+    {
+     "amountPence": 5000,
+     "gift": "AVG-019054",
+     "reliefPence": 1250
+    },
+    {
+     "amountPence": 1500,
+     "gift": "AVG-019415",
+     "reliefPence": 375
+    },
+    {
+     "amountPence": 7500,
+     "gift": "AVG-019462",
+     "reliefPence": 1875
+    },
+    {
+     "amountPence": 1234,
+     "gift": "AVG-019821",
+     "reliefPence": 309
+    },
+    {
+     "amountPence": 7500,
+     "gift": "AVG-019952",
+     "reliefPence": 1875
+    },
+    {
+     "amountPence": 2000,
+     "gift": "AVG-020025",
+     "reliefPence": 500
+    },
+    {
+     "amountPence": 7500,
+     "gift": "AVG-020181",
+     "reliefPence": 1875
+    },
+    {
+     "amountPence": 6000,
+     "gift": "AVG-020413",
+     "reliefPence": 1500
+    }
+   ],
+   "quarter": "2025-Q4",
+   "reference": "AV-GA-2025Q4",
+   "repayments": [
+    {
+     "gift": "AVG-018816",
+     "reliefPence": 250
+    }
+   ]
+  },
+  {
+   "filedAt": "2026-04-20T10:00:00.000Z",
+   "items": [
+    {
+     "amountPence": 3000,
+     "gift": "AVG-018245",
+     "reliefPence": 750
+    },
+    {
+     "amountPence": 500,
+     "gift": "AVG-018485",
+     "reliefPence": 125
+    },
+    {
+     "amountPence": 1000,
+     "gift": "AVG-018624",
+     "reliefPence": 250
+    },
+    {
+     "amountPence": 500,
+     "gift": "AVG-018841",
+     "reliefPence": 125
+    },
+    {
+     "amountPence": 3000,
+     "gift": "AVG-018875",
+     "reliefPence": 750
+    },
+    {
+     "amountPence": 2000,
+     "gift": "AVG-019371",
+     "reliefPence": 500
+    },
+    {
+     "amountPence": 3000,
+     "gift": "AVG-019454",
+     "reliefPence": 750
+    },
+    {
+     "amountPence": 1500,
+     "gift": "AVG-020050",
+     "reliefPence": 375
+    },
+    {
+     "amountPence": 999,
+     "gift": "AVG-020214",
+     "reliefPence": 250
+    },
+    {
+     "amountPence": 1500,
+     "gift": "AVG-020362",
+     "reliefPence": 375
+    }
+   ],
+   "quarter": "2026-Q1",
+   "reference": "AV-GA-2026Q1",
+   "repayments": []
+  },
+  {
+   "filedAt": "2026-07-18T10:00:00.000Z",
+   "items": [
+    {
+     "amountPence": 2500,
+     "gift": "AVG-018284",
+     "reliefPence": 625
+    },
+    {
+     "amountPence": 2500,
+     "gift": "AVG-018376",
+     "reliefPence": 625
+    },
+    {
+     "amountPence": 2500,
+     "gift": "AVG-018407",
+     "reliefPence": 625
+    },
+    {
+     "amountPence": 1000,
+     "gift": "AVG-018478",
+     "reliefPence": 250
+    },
+    {
+     "amountPence": 2500,
+     "gift": "AVG-018518",
+     "reliefPence": 625
+    },
+    {
+     "amountPence": 1500,
+     "gift": "AVG-019111",
+     "reliefPence": 375
+    },
+    {
+     "amountPence": 3000,
+     "gift": "AVG-019161",
+     "reliefPence": 750
+    },
+    {
+     "amountPence": 500,
+     "gift": "AVG-019242",
+     "reliefPence": 125
+    },
+    {
+     "amountPence": 2500,
+     "gift": "AVG-019350",
+     "reliefPence": 625
+    },
+    {
+     "amountPence": 3000,
+     "gift": "AVG-019732",
+     "reliefPence": 750
+    },
+    {
+     "amountPence": 500,
+     "gift": "AVG-020015",
+     "reliefPence": 125
+    },
+    {
+     "amountPence": 3000,
+     "gift": "AVG-020132",
+     "reliefPence": 750
+    },
+    {
+     "amountPence": 2500,
+     "gift": "AVG-020311",
+     "reliefPence": 625
+    }
+   ],
+   "quarter": "2026-Q2",
+   "reference": "AV-GA-2026Q2",
+   "repayments": []
+  }
+ ],
+ "declarations": [
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2024-12-28",
+   "madeOn": "2024-12-28",
+   "method": "online",
+   "supporter": "AV-00401"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2025-06-13",
+   "madeOn": "2025-06-13",
+   "method": "paper",
+   "supporter": "AV-00402"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2025-04-15",
+   "madeOn": "2025-04-15",
+   "method": "online",
+   "supporter": "AV-00403"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2025-01-26",
+   "madeOn": "2025-01-26",
+   "method": "paper",
+   "supporter": "AV-00404"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2025-05-08",
+   "madeOn": "2025-05-08",
+   "method": "paper",
+   "supporter": "AV-00406"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2024-11-24",
+   "madeOn": "2024-11-24",
+   "method": "online",
+   "supporter": "AV-00407"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2025-03-20",
+   "madeOn": "2025-03-20",
+   "method": "paper",
+   "supporter": "AV-00408"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2025-06-17",
+   "madeOn": "2025-06-17",
+   "method": "online",
+   "supporter": "AV-00409"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2025-07-31",
+   "madeOn": "2025-07-31",
+   "method": "online",
+   "supporter": "AV-00411"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2024-06-01",
+   "madeOn": "2024-06-01",
+   "method": "paper",
+   "supporter": "AV-00412"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2025-06-15",
+   "madeOn": "2025-06-15",
+   "method": "online",
+   "supporter": "AV-00413"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2024-11-27",
+   "madeOn": "2024-11-27",
+   "method": "paper",
+   "supporter": "AV-00414"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2025-06-18",
+   "madeOn": "2025-06-18",
+   "method": "paper",
+   "supporter": "AV-00416"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2025-06-14",
+   "madeOn": "2025-06-14",
+   "method": "online",
+   "supporter": "AV-00417"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2025-04-20",
+   "madeOn": "2025-04-20",
+   "method": "paper",
+   "supporter": "AV-00418"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2024-10-26",
+   "madeOn": "2024-10-26",
+   "method": "online",
+   "supporter": "AV-00419"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2025-07-24",
+   "madeOn": "2025-07-24",
+   "method": "online",
+   "supporter": "AV-00421"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2025-08-10",
+   "madeOn": "2025-08-10",
+   "method": "paper",
+   "supporter": "AV-00422"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2025-02-27",
+   "madeOn": "2025-02-27",
+   "method": "online",
+   "supporter": "AV-00423"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2025-05-16",
+   "madeOn": "2025-05-16",
+   "method": "paper",
+   "supporter": "AV-00424"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2024-09-06",
+   "madeOn": "2024-09-06",
+   "method": "paper",
+   "supporter": "AV-00426"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2025-03-07",
+   "madeOn": "2025-03-07",
+   "method": "online",
+   "supporter": "AV-00427"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2025-04-30",
+   "madeOn": "2025-04-30",
+   "method": "paper",
+   "supporter": "AV-00428"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2024-10-24",
+   "madeOn": "2024-10-24",
+   "method": "online",
+   "supporter": "AV-00429"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2024-07-02",
+   "madeOn": "2024-07-02",
+   "method": "online",
+   "supporter": "AV-00431"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2024-12-04",
+   "madeOn": "2024-12-04",
+   "method": "paper",
+   "supporter": "AV-00432"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2025-06-05",
+   "madeOn": "2025-06-05",
+   "method": "online",
+   "supporter": "AV-00433"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2025-07-07",
+   "madeOn": "2025-07-07",
+   "method": "paper",
+   "supporter": "AV-00434"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2024-08-23",
+   "madeOn": "2024-08-23",
+   "method": "paper",
+   "supporter": "AV-00436"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2024-11-21",
+   "madeOn": "2024-11-21",
+   "method": "online",
+   "supporter": "AV-00437"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2024-09-24",
+   "madeOn": "2024-09-24",
+   "method": "paper",
+   "supporter": "AV-00438"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2024-07-25",
+   "madeOn": "2024-07-25",
+   "method": "online",
+   "supporter": "AV-00439"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2025-07-08",
+   "madeOn": "2025-07-08",
+   "method": "online",
+   "supporter": "AV-00441"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2025-06-30",
+   "madeOn": "2025-06-30",
+   "method": "paper",
+   "supporter": "AV-00442"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2024-07-19",
+   "madeOn": "2024-07-19",
+   "method": "online",
+   "supporter": "AV-00443"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2025-02-12",
+   "madeOn": "2025-02-12",
+   "method": "paper",
+   "supporter": "AV-00444"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2024-11-25",
+   "madeOn": "2024-11-25",
+   "method": "paper",
+   "supporter": "AV-00446"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2025-08-11",
+   "madeOn": "2025-08-11",
+   "method": "online",
+   "supporter": "AV-00447"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2025-08-05",
+   "madeOn": "2025-08-05",
+   "method": "paper",
+   "supporter": "AV-00448"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2024-10-12",
+   "madeOn": "2024-10-12",
+   "method": "online",
+   "supporter": "AV-00449"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2025-01-28",
+   "madeOn": "2025-01-28",
+   "method": "online",
+   "supporter": "AV-00451"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2025-08-31",
+   "madeOn": "2025-08-31",
+   "method": "paper",
+   "supporter": "AV-00452"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2025-01-14",
+   "madeOn": "2025-01-14",
+   "method": "online",
+   "supporter": "AV-00453"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2024-06-19",
+   "madeOn": "2024-06-19",
+   "method": "paper",
+   "supporter": "AV-00454"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2025-01-24",
+   "madeOn": "2025-01-24",
+   "method": "paper",
+   "supporter": "AV-00456"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2025-08-20",
+   "madeOn": "2025-08-20",
+   "method": "online",
+   "supporter": "AV-00457"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2025-07-07",
+   "madeOn": "2025-07-07",
+   "method": "paper",
+   "supporter": "AV-00458"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2025-06-07",
+   "madeOn": "2025-06-07",
+   "method": "online",
+   "supporter": "AV-00459"
+  },
+  {
+   "cancelledFrom": null,
+   "endsFrom": null,
+   "fromDate": "2025-06-01",
+   "madeOn": "2025-06-01",
+   "method": "paper",
+   "supporter": "AV-00460"
+  }
+ ],
+ "exportedOn": "2026-09-14",
+ "gifts": [
+  {
+   "amountPence": 3000,
+   "campaign": "XMAS25",
+   "channel": "platform",
+   "platformRef": "GV-7730284",
+   "receivedOn": "2026-01-06",
+   "ref": "AVG-018245",
+   "refunds": [],
+   "supporter": "AV-00401"
+  },
+  {
+   "amountPence": 2500,
+   "campaign": "GEN",
+   "channel": "platform",
+   "platformRef": "GV-7730306",
+   "receivedOn": "2026-04-21",
+   "ref": "AVG-018284",
+   "refunds": [
+    {
+     "amountPence": 500,
+     "kind": "refund",
+     "on": "2026-08-12"
+    }
+   ],
+   "supporter": "AV-00402"
+  },
+  {
+   "amountPence": 5000,
+   "campaign": "LIGHTS",
+   "channel": "online",
+   "platformRef": null,
+   "receivedOn": "2025-03-18",
+   "ref": "AVG-018322",
+   "refunds": [],
+   "supporter": "AV-00403"
+  },
+  {
+   "amountPence": 1000,
+   "campaign": "XMAS25",
+   "channel": "online",
+   "platformRef": null,
+   "receivedOn": "2025-12-22",
+   "ref": "AVG-018337",
+   "refunds": [],
+   "supporter": "AV-00404"
+  },
+  {
+   "amountPence": 5000,
+   "campaign": "LIGHTS",
+   "channel": "platform",
+   "platformRef": "GV-7730385",
+   "receivedOn": "2025-03-25",
+   "ref": "AVG-018351",
+   "refunds": [],
+   "supporter": "AV-00405"
+  },
+  {
+   "amountPence": 5000,
+   "campaign": "GEN",
+   "channel": "online",
+   "platformRef": null,
+   "receivedOn": "2026-06-29",
+   "ref": "AVG-018376",
+   "refunds": [
+    {
+     "amountPence": 2500,
+     "kind": "refund",
+     "on": "2026-06-30"
+    }
+   ],
+   "supporter": "AV-00406"
+  },
+  {
+   "amountPence": 2000,
+   "campaign": "LIGHTS",
+   "channel": "platform",
+   "platformRef": "JG-4410855",
+   "receivedOn": "2026-07-30",
+   "ref": "AVG-018394",
+   "refunds": [],
+   "supporter": "AV-00407"
+  },
+  {
+   "amountPence": 2500,
+   "campaign": "GEN",
+   "channel": "platform",
+   "platformRef": "JG-4416386",
+   "receivedOn": "2025-11-09",
+   "ref": "AVG-018399",
+   "refunds": [],
+   "supporter": "AV-00408"
+  },
+  {
+   "amountPence": 2500,
+   "campaign": "LIGHTS",
+   "channel": "cheque",
+   "platformRef": null,
+   "receivedOn": "2026-05-26",
+   "ref": "AVG-018407",
+   "refunds": [],
+   "supporter": "AV-00409"
+  },
+  {
+   "amountPence": 1500,
+   "campaign": "MINIBUS",
+   "channel": "cheque",
+   "platformRef": null,
+   "receivedOn": "2026-07-20",
+   "ref": "AVG-018445",
+   "refunds": [],
+   "supporter": "AV-00410"
+  },
+  {
+   "amountPence": 1000,
+   "campaign": "LIGHTS",
+   "channel": "platform",
+   "platformRef": "JG-4424034",
+   "receivedOn": "2026-05-14",
+   "ref": "AVG-018478",
+   "refunds": [],
+   "supporter": "AV-00411"
+  },
+  {
+   "amountPence": 500,
+   "campaign": "LIGHTS",
+   "channel": "platform",
+   "platformRef": "JG-4490683",
+   "receivedOn": "2026-02-09",
+   "ref": "AVG-018485",
+   "refunds": [],
+   "supporter": "AV-00412"
+  },
+  {
+   "amountPence": 1000,
+   "campaign": "LIGHTS",
+   "channel": "cheque",
+   "platformRef": null,
+   "receivedOn": "2025-06-22",
+   "ref": "AVG-018495",
+   "refunds": [],
+   "supporter": "AV-00413"
+  },
+  {
+   "amountPence": 2500,
+   "campaign": "LIGHTS",
+   "channel": "platform",
+   "platformRef": "GV-7730595",
+   "receivedOn": "2026-05-22",
+   "ref": "AVG-018518",
+   "refunds": [],
+   "supporter": "AV-00414"
+  },
+  {
+   "amountPence": 2500,
+   "campaign": "LIGHTS",
+   "channel": "cheque",
+   "platformRef": null,
+   "receivedOn": "2026-03-17",
+   "ref": "AVG-018547",
+   "refunds": [
+    {
+     "amountPence": 1250,
+     "kind": "refund",
+     "on": "2026-03-23"
+    }
+   ],
+   "supporter": "AV-00415"
+  },
+  {
+   "amountPence": 1500,
+   "campaign": "LIGHTS",
+   "channel": "cheque",
+   "platformRef": null,
+   "receivedOn": "2026-07-13",
+   "ref": "AVG-018575",
+   "refunds": [],
+   "supporter": "AV-00416"
+  },
+  {
+   "amountPence": 2500,
+   "campaign": "LIGHTS",
+   "channel": "cheque",
+   "platformRef": null,
+   "receivedOn": "2025-02-23",
+   "ref": "AVG-018612",
+   "refunds": [],
+   "supporter": "AV-00417"
+  },
+  {
+   "amountPence": 1000,
+   "campaign": "LIGHTS",
+   "channel": "platform",
+   "platformRef": "GV-7730645",
+   "receivedOn": "2026-01-03",
+   "ref": "AVG-018624",
+   "refunds": [],
+   "supporter": "AV-00418"
+  },
+  {
+   "amountPence": 1000,
+   "campaign": "GEN",
+   "channel": "platform",
+   "platformRef": "GV-7730683",
+   "receivedOn": "2025-03-25",
+   "ref": "AVG-018651",
+   "refunds": [],
+   "supporter": "AV-00419"
+  },
+  {
+   "amountPence": 7500,
+   "campaign": "XMAS25",
+   "channel": "online",
+   "platformRef": null,
+   "receivedOn": "2026-01-14",
+   "ref": "AVG-018684",
+   "refunds": [],
+   "supporter": "AV-00420"
+  },
+  {
+   "amountPence": 3000,
+   "campaign": "GEN",
+   "channel": "platform",
+   "platformRef": "GV-7730715",
+   "receivedOn": "2025-10-24",
+   "ref": "AVG-018707",
+   "refunds": [],
+   "supporter": "AV-00421"
+  },
+  {
+   "amountPence": 3000,
+   "campaign": "XMAS25",
+   "channel": "platform",
+   "platformRef": "GV-7730768",
+   "receivedOn": "2025-12-11",
+   "ref": "AVG-018737",
+   "refunds": [],
+   "supporter": "AV-00422"
+  },
+  {
+   "amountPence": 1000,
+   "campaign": "GEN",
+   "channel": "platform",
+   "platformRef": "GV-7730829",
+   "receivedOn": "2025-09-19",
+   "ref": "AVG-018751",
+   "refunds": [],
+   "supporter": "AV-00423"
+  },
+  {
+   "amountPence": 2500,
+   "campaign": "GEN",
+   "channel": "platform",
+   "platformRef": "GV-7730891",
+   "receivedOn": "2025-10-13",
+   "ref": "AVG-018776",
+   "refunds": [
+    {
+     "amountPence": 1250,
+     "kind": "refund",
+     "on": "2025-10-19"
+    }
+   ],
+   "supporter": "AV-00424"
+  },
+  {
+   "amountPence": 2500,
+   "campaign": "LIGHTS",
+   "channel": "online",
+   "platformRef": null,
+   "receivedOn": "2026-02-25",
+   "ref": "AVG-018791",
+   "refunds": [],
+   "supporter": "AV-00425"
+  },
+  {
+   "amountPence": 3000,
+   "campaign": "MINIBUS",
+   "channel": "online",
+   "platformRef": null,
+   "receivedOn": "2025-06-13",
+   "ref": "AVG-018799",
+   "refunds": [],
+   "supporter": "AV-00426"
+  },
+  {
+   "amountPence": 999,
+   "campaign": "LIGHTS",
+   "channel": "platform",
+   "platformRef": "GV-7730964",
+   "receivedOn": "2025-07-25",
+   "ref": "AVG-018816",
+   "refunds": [
+    {
+     "amountPence": 999,
+     "kind": "chargeback",
+     "on": "2025-11-07"
+    }
+   ],
+   "supporter": "AV-00427"
+  },
+  {
+   "amountPence": 500,
+   "campaign": "LIGHTS",
+   "channel": "cheque",
+   "platformRef": null,
+   "receivedOn": "2026-02-01",
+   "ref": "AVG-018841",
+   "refunds": [],
+   "supporter": "AV-00428"
+  },
+  {
+   "amountPence": 3000,
+   "campaign": "MINIBUS",
+   "channel": "platform",
+   "platformRef": "GV-7731024",
+   "receivedOn": "2026-01-16",
+   "ref": "AVG-018875",
+   "refunds": [],
+   "supporter": "AV-00429"
+  },
+  {
+   "amountPence": 3000,
+   "campaign": "LIGHTS",
+   "channel": "platform",
+   "platformRef": "GV-7731082",
+   "receivedOn": "2026-04-06",
+   "ref": "AVG-018905",
+   "refunds": [],
+   "supporter": "AV-00430"
+  },
+  {
+   "amountPence": 7500,
+   "campaign": "LIGHTS",
+   "channel": "online",
+   "platformRef": null,
+   "receivedOn": "2025-08-20",
+   "ref": "AVG-018934",
+   "refunds": [],
+   "supporter": "AV-00431"
+  },
+  {
+   "amountPence": 1500,
+   "campaign": "LIGHTS",
+   "channel": "cheque",
+   "platformRef": null,
+   "receivedOn": "2025-07-01",
+   "ref": "AVG-018958",
+   "refunds": [],
+   "supporter": "AV-00432"
+  },
+  {
+   "amountPence": 1000,
+   "campaign": "LIGHTS",
+   "channel": "platform",
+   "platformRef": "GV-7731126",
+   "receivedOn": "2025-10-12",
+   "ref": "AVG-018996",
+   "refunds": [
+    {
+     "amountPence": 500,
+     "kind": "refund",
+     "on": "2025-10-18"
+    }
+   ],
+   "supporter": "AV-00433"
+  },
+  {
+   "amountPence": 1500,
+   "campaign": "MINIBUS",
+   "channel": "cheque",
+   "platformRef": null,
+   "receivedOn": "2025-01-16",
+   "ref": "AVG-019011",
+   "refunds": [],
+   "supporter": "AV-00434"
+  },
+  {
+   "amountPence": 1500,
+   "campaign": "LIGHTS",
+   "channel": "cheque",
+   "platformRef": null,
+   "receivedOn": "2025-11-08",
+   "ref": "AVG-019021",
+   "refunds": [],
+   "supporter": "AV-00435"
+  },
+  {
+   "amountPence": 5000,
+   "campaign": "LIGHTS",
+   "channel": "online",
+   "platformRef": null,
+   "receivedOn": "2025-12-20",
+   "ref": "AVG-019054",
+   "refunds": [],
+   "supporter": "AV-00436"
+  },
+  {
+   "amountPence": 1000,
+   "campaign": "GEN",
+   "channel": "platform",
+   "platformRef": "GV-7731158",
+   "receivedOn": "2025-07-13",
+   "ref": "AVG-019089",
+   "refunds": [],
+   "supporter": "AV-00437"
+  },
+  {
+   "amountPence": 2000,
+   "campaign": "GEN",
+   "channel": "platform",
+   "platformRef": "GV-7731164",
+   "receivedOn": "2025-02-18",
+   "ref": "AVG-019107",
+   "refunds": [],
+   "supporter": "AV-00438"
+  },
+  {
+   "amountPence": 1500,
+   "campaign": "MINIBUS",
+   "channel": "platform",
+   "platformRef": "GV-7731178",
+   "receivedOn": "2026-04-17",
+   "ref": "AVG-019111",
+   "refunds": [],
+   "supporter": "AV-00439"
+  },
+  {
+   "amountPence": 2500,
+   "campaign": "GEN",
+   "channel": "platform",
+   "platformRef": "GV-7731210",
+   "receivedOn": "2025-01-30",
+   "ref": "AVG-019129",
+   "refunds": [],
+   "supporter": "AV-00440"
+  },
+  {
+   "amountPence": 3000,
+   "campaign": "LIGHTS",
+   "channel": "online",
+   "platformRef": null,
+   "receivedOn": "2026-06-16",
+   "ref": "AVG-019161",
+   "refunds": [],
+   "supporter": "AV-00441"
+  },
+  {
+   "amountPence": 1234,
+   "campaign": "MINIBUS",
+   "channel": "cheque",
+   "platformRef": null,
+   "receivedOn": "2026-07-31",
+   "ref": "AVG-019182",
+   "refunds": [
+    {
+     "amountPence": 617,
+     "kind": "refund",
+     "on": "2026-08-06"
+    }
+   ],
+   "supporter": "AV-00442"
+  },
+  {
+   "amountPence": 7500,
+   "campaign": "MINIBUS",
+   "channel": "platform",
+   "platformRef": "GV-7731220",
+   "receivedOn": "2026-08-18",
+   "ref": "AVG-019203",
+   "refunds": [],
+   "supporter": "AV-00443"
+  },
+  {
+   "amountPence": 500,
+   "campaign": "GEN",
+   "channel": "platform",
+   "platformRef": "GV-7731297",
+   "receivedOn": "2026-05-31",
+   "ref": "AVG-019242",
+   "refunds": [],
+   "supporter": "AV-00444"
+  },
+  {
+   "amountPence": 1000,
+   "campaign": "GEN",
+   "channel": "online",
+   "platformRef": null,
+   "receivedOn": "2025-10-28",
+   "ref": "AVG-019257",
+   "refunds": [],
+   "supporter": "AV-00445"
+  },
+  {
+   "amountPence": 1000,
+   "campaign": "MINIBUS",
+   "channel": "online",
+   "platformRef": null,
+   "receivedOn": "2025-07-09",
+   "ref": "AVG-019289",
+   "refunds": [],
+   "supporter": "AV-00446"
+  },
+  {
+   "amountPence": 2500,
+   "campaign": "MINIBUS",
+   "channel": "platform",
+   "platformRef": "GV-7731340",
+   "receivedOn": "2025-06-21",
+   "ref": "AVG-019315",
+   "refunds": [],
+   "supporter": "AV-00447"
+  },
+  {
+   "amountPence": 2500,
+   "campaign": "LIGHTS",
+   "channel": "platform",
+   "platformRef": "GV-7731398",
+   "receivedOn": "2026-04-22",
+   "ref": "AVG-019350",
+   "refunds": [],
+   "supporter": "AV-00448"
+  },
+  {
+   "amountPence": 2000,
+   "campaign": "LIGHTS",
+   "channel": "online",
+   "platformRef": null,
+   "receivedOn": "2026-02-13",
+   "ref": "AVG-019371",
+   "refunds": [],
+   "supporter": "AV-00449"
+  },
+  {
+   "amountPence": 1500,
+   "campaign": "XMAS25",
+   "channel": "platform",
+   "platformRef": "GV-7731450",
+   "receivedOn": "2025-12-07",
+   "ref": "AVG-019395",
+   "refunds": [],
+   "supporter": "AV-00450"
+  },
+  {
+   "amountPence": 3000,
+   "campaign": "XMAS25",
+   "channel": "cheque",
+   "platformRef": null,
+   "receivedOn": "2025-12-10",
+   "ref": "AVG-019415",
+   "refunds": [
+    {
+     "amountPence": 1500,
+     "kind": "refund",
+     "on": "2025-12-16"
+    }
+   ],
+   "supporter": "AV-00451"
+  },
+  {
+   "amountPence": 3000,
+   "campaign": "LIGHTS",
+   "channel": "platform",
+   "platformRef": "GV-7731463",
+   "receivedOn": "2026-02-09",
+   "ref": "AVG-019454",
+   "refunds": [],
+   "supporter": "AV-00452"
+  },
+  {
+   "amountPence": 3000,
+   "campaign": "GEN",
+   "channel": "platform",
+   "platformRef": "GV-7731545",
+   "receivedOn": "2025-09-13",
+   "ref": "AVG-019458",
+   "refunds": [],
+   "supporter": "AV-00453"
+  },
+  {
+   "amountPence": 7500,
+   "campaign": "LIGHTS",
+   "channel": "cheque",
+   "platformRef": null,
+   "receivedOn": "2025-10-27",
+   "ref": "AVG-019462",
+   "refunds": [],
+   "supporter": "AV-00454"
+  },
+  {
+   "amountPence": 999,
+   "campaign": "XMAS25",
+   "channel": "online",
+   "platformRef": null,
+   "receivedOn": "2025-11-16",
+   "ref": "AVG-019501",
+   "refunds": [],
+   "supporter": "AV-00455"
+  },
+  {
+   "amountPence": 1500,
+   "campaign": "LIGHTS",
+   "channel": "platform",
+   "platformRef": "GV-7731577",
+   "receivedOn": "2025-03-29",
+   "ref": "AVG-019513",
+   "refunds": [],
+   "supporter": "AV-00456"
+  },
+  {
+   "amountPence": 3000,
+   "campaign": "LIGHTS",
+   "channel": "platform",
+   "platformRef": "GV-7731660",
+   "receivedOn": "2025-03-16",
+   "ref": "AVG-019534",
+   "refunds": [],
+   "supporter": "AV-00457"
+  },
+  {
+   "amountPence": 2500,
+   "campaign": "LIGHTS",
+   "channel": "cheque",
+   "platformRef": null,
+   "receivedOn": "2025-02-13",
+   "ref": "AVG-019565",
+   "refunds": [],
+   "supporter": "AV-00406"
+  },
+  {
+   "amountPence": 1500,
+   "campaign": "LIGHTS",
+   "channel": "online",
+   "platformRef": null,
+   "receivedOn": "2025-03-26",
+   "ref": "AVG-019587",
+   "refunds": [],
+   "supporter": "AV-00421"
+  },
+  {
+   "amountPence": 1234,
+   "campaign": "GEN",
+   "channel": "online",
+   "platformRef": null,
+   "receivedOn": "2026-08-26",
+   "ref": "AVG-019610",
+   "refunds": [
+    {
+     "amountPence": 617,
+     "kind": "refund",
+     "on": "2026-08-31"
+    }
+   ],
+   "supporter": "AV-00444"
+  },
+  {
+   "amountPence": 500,
+   "campaign": "MINIBUS",
+   "channel": "cheque",
+   "platformRef": null,
+   "receivedOn": "2026-07-15",
+   "ref": "AVG-019637",
+   "refunds": [],
+   "supporter": "AV-00438"
+  },
+  {
+   "amountPence": 500,
+   "campaign": "GEN",
+   "channel": "cheque",
+   "platformRef": null,
+   "receivedOn": "2025-03-25",
+   "ref": "AVG-019657",
+   "refunds": [],
+   "supporter": "AV-00446"
+  },
+  {
+   "amountPence": 1000,
+   "campaign": "MINIBUS",
+   "channel": "platform",
+   "platformRef": "GV-7731739",
+   "receivedOn": "2026-04-24",
+   "ref": "AVG-019674",
+   "refunds": [],
+   "supporter": "AV-00415"
+  },
+  {
+   "amountPence": 500,
+   "campaign": "MINIBUS",
+   "channel": "platform",
+   "platformRef": "GV-7731823",
+   "receivedOn": "2025-09-23",
+   "ref": "AVG-019678",
+   "refunds": [],
+   "supporter": "AV-00417"
+  },
+  {
+   "amountPence": 1000,
+   "campaign": "LIGHTS",
+   "channel": "platform",
+   "platformRef": "GV-7731883",
+   "receivedOn": "2026-07-05",
+   "ref": "AVG-019703",
+   "refunds": [],
+   "supporter": "AV-00424"
+  },
+  {
+   "amountPence": 500,
+   "campaign": "LIGHTS",
+   "channel": "cheque",
+   "platformRef": null,
+   "receivedOn": "2025-07-05",
+   "ref": "AVG-019721",
+   "refunds": [],
+   "supporter": "AV-00415"
+  },
+  {
+   "amountPence": 3000,
+   "campaign": "GEN",
+   "channel": "platform",
+   "platformRef": "GV-7731890",
+   "receivedOn": "2026-05-05",
+   "ref": "AVG-019732",
+   "refunds": [],
+   "supporter": "AV-00447"
+  },
+  {
+   "amountPence": 1000,
+   "campaign": "MINIBUS",
+   "channel": "platform",
+   "platformRef": "GV-7731958",
+   "receivedOn": "2025-04-15",
+   "ref": "AVG-019761",
+   "refunds": [],
+   "supporter": "AV-00456"
+  },
+  {
+   "amountPence": 2500,
+   "campaign": "GEN",
+   "channel": "platform",
+   "platformRef": "GV-7732004",
+   "receivedOn": "2026-05-18",
+   "ref": "AVG-019786",
+   "refunds": [
+    {
+     "amountPence": 1250,
+     "kind": "refund",
+     "on": "2026-05-24"
+    }
+   ],
+   "supporter": "AV-00405"
+  },
+  {
+   "amountPence": 1234,
+   "campaign": "GEN",
+   "channel": "platform",
+   "platformRef": "GV-7732081",
+   "receivedOn": "2025-12-08",
+   "ref": "AVG-019821",
+   "refunds": [],
+   "supporter": "AV-00444"
+  },
+  {
+   "amountPence": 500,
+   "campaign": "GEN",
+   "channel": "platform",
+   "platformRef": "GV-7732159",
+   "receivedOn": "2025-09-04",
+   "ref": "AVG-019843",
+   "refunds": [],
+   "supporter": "AV-00435"
+  },
+  {
+   "amountPence": 2000,
+   "campaign": "XMAS25",
+   "channel": "online",
+   "platformRef": null,
+   "receivedOn": "2026-01-11",
+   "ref": "AVG-019880",
+   "refunds": [],
+   "supporter": "AV-00410"
+  },
+  {
+   "amountPence": 1500,
+   "campaign": "LIGHTS",
+   "channel": "online",
+   "platformRef": null,
+   "receivedOn": "2026-08-08",
+   "ref": "AVG-019916",
+   "refunds": [],
+   "supporter": "AV-00446"
+  },
+  {
+   "amountPence": 7500,
+   "campaign": "MINIBUS",
+   "channel": "online",
+   "platformRef": null,
+   "receivedOn": "2025-10-15",
+   "ref": "AVG-019952",
+   "refunds": [],
+   "supporter": "AV-00403"
+  },
+  {
+   "amountPence": 500,
+   "campaign": "GEN",
+   "channel": "platform",
+   "platformRef": "GV-7732198",
+   "receivedOn": "2025-05-31",
+   "ref": "AVG-019955",
+   "refunds": [],
+   "supporter": "AV-00433"
+  },
+  {
+   "amountPence": 1000,
+   "campaign": "GEN",
+   "channel": "cheque",
+   "platformRef": null,
+   "receivedOn": "2025-05-25",
+   "ref": "AVG-019977",
+   "refunds": [],
+   "supporter": "AV-00456"
+  },
+  {
+   "amountPence": 500,
+   "campaign": "MINIBUS",
+   "channel": "platform",
+   "platformRef": "GV-7732274",
+   "receivedOn": "2026-06-06",
+   "ref": "AVG-020015",
+   "refunds": [],
+   "supporter": "AV-00402"
+  },
+  {
+   "amountPence": 2000,
+   "campaign": "GEN",
+   "channel": "cheque",
+   "platformRef": null,
+   "receivedOn": "2025-11-10",
+   "ref": "AVG-020025",
+   "refunds": [],
+   "supporter": "AV-00442"
+  },
+  {
+   "amountPence": 1500,
+   "campaign": "LIGHTS",
+   "channel": "platform",
+   "platformRef": "GV-7732362",
+   "receivedOn": "2026-02-01",
+   "ref": "AVG-020050",
+   "refunds": [],
+   "supporter": "AV-00446"
+  },
+  {
+   "amountPence": 5000,
+   "campaign": "LIGHTS",
+   "channel": "online",
+   "platformRef": null,
+   "receivedOn": "2026-08-01",
+   "ref": "AVG-020070",
+   "refunds": [],
+   "supporter": "AV-00450"
+  },
+  {
+   "amountPence": 2000,
+   "campaign": "LIGHTS",
+   "channel": "platform",
+   "platformRef": "GV-7732406",
+   "receivedOn": "2025-11-21",
+   "ref": "AVG-020099",
+   "refunds": [],
+   "supporter": "AV-00440"
+  },
+  {
+   "amountPence": 1000,
+   "campaign": "MINIBUS",
+   "channel": "platform",
+   "platformRef": "GV-7732462",
+   "receivedOn": "2026-08-28",
+   "ref": "AVG-020113",
+   "refunds": [],
+   "supporter": "AV-00410"
+  },
+  {
+   "amountPence": 3000,
+   "campaign": "LIGHTS",
+   "channel": "cheque",
+   "platformRef": null,
+   "receivedOn": "2026-06-03",
+   "ref": "AVG-020132",
+   "refunds": [],
+   "supporter": "AV-00432"
+  },
+  {
+   "amountPence": 2000,
+   "campaign": "GEN",
+   "channel": "platform",
+   "platformRef": "GV-7732484",
+   "receivedOn": "2025-04-28",
+   "ref": "AVG-020151",
+   "refunds": [],
+   "supporter": "AV-00456"
+  },
+  {
+   "amountPence": 7500,
+   "campaign": "XMAS25",
+   "channel": "platform",
+   "platformRef": "GV-7732556",
+   "receivedOn": "2025-11-06",
+   "ref": "AVG-020181",
+   "refunds": [],
+   "supporter": "AV-00417"
+  },
+  {
+   "amountPence": 3000,
+   "campaign": "LIGHTS",
+   "channel": "platform",
+   "platformRef": "GV-7732584",
+   "receivedOn": "2025-03-07",
+   "ref": "AVG-020203",
+   "refunds": [],
+   "supporter": "AV-00416"
+  },
+  {
+   "amountPence": 999,
+   "campaign": "GEN",
+   "channel": "cheque",
+   "platformRef": null,
+   "receivedOn": "2026-02-04",
+   "ref": "AVG-020214",
+   "refunds": [],
+   "supporter": "AV-00414"
+  },
+  {
+   "amountPence": 999,
+   "campaign": "XMAS25",
+   "channel": "online",
+   "platformRef": null,
+   "receivedOn": "2025-11-06",
+   "ref": "AVG-020239",
+   "refunds": [],
+   "supporter": "AV-00405"
+  },
+  {
+   "amountPence": 7500,
+   "campaign": "LIGHTS",
+   "channel": "platform",
+   "platformRef": "GV-7732639",
+   "receivedOn": "2025-06-25",
+   "ref": "AVG-020278",
+   "refunds": [],
+   "supporter": "AV-00431"
+  },
+  {
+   "amountPence": 2500,
+   "campaign": "LIGHTS",
+   "channel": "cheque",
+   "platformRef": null,
+   "receivedOn": "2026-06-11",
+   "ref": "AVG-020311",
+   "refunds": [],
+   "supporter": "AV-00419"
+  },
+  {
+   "amountPence": 2500,
+   "campaign": "GEN",
+   "channel": "cheque",
+   "platformRef": null,
+   "receivedOn": "2025-07-15",
+   "ref": "AVG-020328",
+   "refunds": [],
+   "supporter": "AV-00458"
+  },
+  {
+   "amountPence": 2000,
+   "campaign": "LIGHTS",
+   "channel": "cheque",
+   "platformRef": null,
+   "receivedOn": "2026-07-20",
+   "ref": "AVG-020345",
+   "refunds": [],
+   "supporter": "AV-00458"
+  },
+  {
+   "amountPence": 1500,
+   "campaign": "GEN",
+   "channel": "online",
+   "platformRef": null,
+   "receivedOn": "2026-02-10",
+   "ref": "AVG-020362",
+   "refunds": [],
+   "supporter": "AV-00459"
+  },
+  {
+   "amountPence": 4000,
+   "campaign": "GEN",
+   "channel": "cheque",
+   "platformRef": null,
+   "receivedOn": "2025-03-14",
+   "ref": "AVG-020379",
+   "refunds": [],
+   "supporter": "AV-00460"
+  },
+  {
+   "amountPence": 3000,
+   "campaign": "GEN",
+   "channel": "cheque",
+   "platformRef": null,
+   "receivedOn": "2025-08-09",
+   "ref": "AVG-020396",
+   "refunds": [],
+   "supporter": "AV-00460"
+  },
+  {
+   "amountPence": 6000,
+   "campaign": "XMAS25",
+   "channel": "cheque",
+   "platformRef": null,
+   "receivedOn": "2025-11-20",
+   "ref": "AVG-020413",
+   "refunds": [],
+   "supporter": "AV-00460"
+  }
+ ],
+ "sameSupporters": [
+  {
+   "avonleigh": "AV-00458",
+   "brookmere": "BD-00070"
+  },
+  {
+   "avonleigh": "AV-00459",
+   "brookmere": "BD-00071"
+  }
+ ],
+ "supporters": [
+  {
+   "email": "ann.pike0@avonleigh-supporters.example",
+   "firstName": "Ann",
+   "houseNo": "3",
+   "lastName": "Pike",
+   "postcode": "BS22 1QA",
+   "ref": "AV-00401",
+   "title": null
+  },
+  {
+   "email": "brian.lydiard1@avonleigh-supporters.example",
+   "firstName": "Brian",
+   "houseNo": "4",
+   "lastName": "Lydiard",
+   "postcode": "BS23 2QB",
+   "ref": "AV-00402",
+   "title": null
+  },
+  {
+   "email": "carol.tapp2@avonleigh-supporters.example",
+   "firstName": "Carol",
+   "houseNo": "5",
+   "lastName": "Tapp",
+   "postcode": "BS24 3QD",
+   "ref": "AV-00403",
+   "title": null
+  },
+  {
+   "email": "derek.trowbridge3@avonleigh-supporters.example",
+   "firstName": "Derek",
+   "houseNo": "6",
+   "lastName": "Trowbridge",
+   "postcode": "BS22 4QE",
+   "ref": "AV-00404",
+   "title": null
+  },
+  {
+   "email": "elaine.nettleship4@avonleigh-supporters.example",
+   "firstName": "Elaine",
+   "houseNo": "7",
+   "lastName": "Nettleship",
+   "postcode": "BS23 5QF",
+   "ref": "AV-00405",
+   "title": null
+  },
+  {
+   "email": "frank.uphill5@avonleigh-supporters.example",
+   "firstName": "Frank",
+   "houseNo": "8",
+   "lastName": "Uphill",
+   "postcode": "BS24 6QG",
+   "ref": "AV-00406",
+   "title": null
+  },
+  {
+   "email": "gillian.hensley6@avonleigh-supporters.example",
+   "firstName": "Gillian",
+   "houseNo": "9",
+   "lastName": "Hensley",
+   "postcode": "BS22 7QH",
+   "ref": "AV-00407",
+   "title": null
+  },
+  {
+   "email": "howard.oakes7@avonleigh-supporters.example",
+   "firstName": "Howard",
+   "houseNo": "10",
+   "lastName": "Oakes",
+   "postcode": "BS23 8QJ",
+   "ref": "AV-00408",
+   "title": null
+  },
+  {
+   "email": "irene.venn8@avonleigh-supporters.example",
+   "firstName": "Irene",
+   "houseNo": "11",
+   "lastName": "Venn",
+   "postcode": "BS24 9QA",
+   "ref": "AV-00409",
+   "title": null
+  },
+  {
+   "email": "james.morcombe9@avonleigh-supporters.example",
+   "firstName": "James",
+   "houseNo": "12",
+   "lastName": "Morcombe",
+   "postcode": "BS22 1QB",
+   "ref": "AV-00410",
+   "title": null
+  },
+  {
+   "email": "kathleen.penrose10@avonleigh-supporters.example",
+   "firstName": "Kathleen",
+   "houseNo": "13",
+   "lastName": "Penrose",
+   "postcode": "BS23 2QD",
+   "ref": "AV-00411",
+   "title": null
+  },
+  {
+   "email": "leonard.worle11@avonleigh-supporters.example",
+   "firstName": "Leonard",
+   "houseNo": "14",
+   "lastName": "Worle",
+   "postcode": "BS24 3QE",
+   "ref": "AV-00412",
+   "title": null
+  },
+  {
+   "email": "margaret.ashdown12@avonleigh-supporters.example",
+   "firstName": "Margaret",
+   "houseNo": "15",
+   "lastName": "Ashdown",
+   "postcode": "BS22 4QF",
+   "ref": "AV-00413",
+   "title": null
+  },
+  {
+   "email": "neil.quantock13@avonleigh-supporters.example",
+   "firstName": "Neil",
+   "houseNo": "16",
+   "lastName": "Quantock",
+   "postcode": "BS23 5QG",
+   "ref": "AV-00414",
+   "title": null
+  },
+  {
+   "email": "olive.yeo14@avonleigh-supporters.example",
+   "firstName": "Olive",
+   "houseNo": "17",
+   "lastName": "Yeo",
+   "postcode": "BS24 6QH",
+   "ref": "AV-00415",
+   "title": null
+  },
+  {
+   "email": "peter.fairweather15@avonleigh-supporters.example",
+   "firstName": "Peter",
+   "houseNo": "18",
+   "lastName": "Fairweather",
+   "postcode": "BS22 7QJ",
+   "ref": "AV-00416",
+   "title": null
+  },
+  {
+   "email": "rita.rendell16@avonleigh-supporters.example",
+   "firstName": "Rita",
+   "houseNo": "19",
+   "lastName": "Rendell",
+   "postcode": "BS23 8QA",
+   "ref": "AV-00417",
+   "title": null
+  },
+  {
+   "email": "stuart.banwell17@avonleigh-supporters.example",
+   "firstName": "Stuart",
+   "houseNo": "20",
+   "lastName": "Banwell",
+   "postcode": "BS24 9QB",
+   "ref": "AV-00418",
+   "title": null
+  },
+  {
+   "email": "tessa.keel18@avonleigh-supporters.example",
+   "firstName": "Tessa",
+   "houseNo": "21",
+   "lastName": "Keel",
+   "postcode": "BS22 1QD",
+   "ref": "AV-00419",
+   "title": null
+  },
+  {
+   "email": "victor.sealey19@avonleigh-supporters.example",
+   "firstName": "Victor",
+   "houseNo": "22",
+   "lastName": "Sealey",
+   "postcode": "BS23 2QE",
+   "ref": "AV-00420",
+   "title": null
+  },
+  {
+   "email": "wendy.pike20@avonleigh-supporters.example",
+   "firstName": "Wendy",
+   "houseNo": "23",
+   "lastName": "Pike",
+   "postcode": "BS24 3QF",
+   "ref": "AV-00421",
+   "title": null
+  },
+  {
+   "email": "alan.lydiard21@avonleigh-supporters.example",
+   "firstName": "Alan",
+   "houseNo": "24",
+   "lastName": "Lydiard",
+   "postcode": "BS22 4QG",
+   "ref": "AV-00422",
+   "title": null
+  },
+  {
+   "email": "beryl.tapp22@avonleigh-supporters.example",
+   "firstName": "Beryl",
+   "houseNo": "25",
+   "lastName": "Tapp",
+   "postcode": "BS23 5QH",
+   "ref": "AV-00423",
+   "title": null
+  },
+  {
+   "email": "colin.trowbridge23@avonleigh-supporters.example",
+   "firstName": "Colin",
+   "houseNo": "26",
+   "lastName": "Trowbridge",
+   "postcode": "BS24 6QJ",
+   "ref": "AV-00424",
+   "title": null
+  },
+  {
+   "email": "ann.nettleship24@avonleigh-supporters.example",
+   "firstName": "Ann",
+   "houseNo": "27",
+   "lastName": "Nettleship",
+   "postcode": "BS22 7QA",
+   "ref": "AV-00425",
+   "title": null
+  },
+  {
+   "email": "brian.uphill25@avonleigh-supporters.example",
+   "firstName": "Brian",
+   "houseNo": "28",
+   "lastName": "Uphill",
+   "postcode": "BS23 8QB",
+   "ref": "AV-00426",
+   "title": null
+  },
+  {
+   "email": "carol.hensley26@avonleigh-supporters.example",
+   "firstName": "Carol",
+   "houseNo": "29",
+   "lastName": "Hensley",
+   "postcode": "BS24 9QD",
+   "ref": "AV-00427",
+   "title": null
+  },
+  {
+   "email": "derek.oakes27@avonleigh-supporters.example",
+   "firstName": "Derek",
+   "houseNo": "30",
+   "lastName": "Oakes",
+   "postcode": "BS22 1QE",
+   "ref": "AV-00428",
+   "title": null
+  },
+  {
+   "email": "elaine.venn28@avonleigh-supporters.example",
+   "firstName": "Elaine",
+   "houseNo": "31",
+   "lastName": "Venn",
+   "postcode": "BS23 2QF",
+   "ref": "AV-00429",
+   "title": null
+  },
+  {
+   "email": "frank.morcombe29@avonleigh-supporters.example",
+   "firstName": "Frank",
+   "houseNo": "32",
+   "lastName": "Morcombe",
+   "postcode": "BS24 3QG",
+   "ref": "AV-00430",
+   "title": null
+  },
+  {
+   "email": "gillian.penrose30@avonleigh-supporters.example",
+   "firstName": "Gillian",
+   "houseNo": "33",
+   "lastName": "Penrose",
+   "postcode": "BS22 4QH",
+   "ref": "AV-00431",
+   "title": null
+  },
+  {
+   "email": "howard.worle31@avonleigh-supporters.example",
+   "firstName": "Howard",
+   "houseNo": "34",
+   "lastName": "Worle",
+   "postcode": "BS23 5QJ",
+   "ref": "AV-00432",
+   "title": null
+  },
+  {
+   "email": "irene.ashdown32@avonleigh-supporters.example",
+   "firstName": "Irene",
+   "houseNo": "35",
+   "lastName": "Ashdown",
+   "postcode": "BS24 6QA",
+   "ref": "AV-00433",
+   "title": null
+  },
+  {
+   "email": "james.quantock33@avonleigh-supporters.example",
+   "firstName": "James",
+   "houseNo": "36",
+   "lastName": "Quantock",
+   "postcode": "BS22 7QB",
+   "ref": "AV-00434",
+   "title": null
+  },
+  {
+   "email": "kathleen.yeo34@avonleigh-supporters.example",
+   "firstName": "Kathleen",
+   "houseNo": "37",
+   "lastName": "Yeo",
+   "postcode": "BS23 8QD",
+   "ref": "AV-00435",
+   "title": null
+  },
+  {
+   "email": "leonard.fairweather35@avonleigh-supporters.example",
+   "firstName": "Leonard",
+   "houseNo": "38",
+   "lastName": "Fairweather",
+   "postcode": "BS24 9QE",
+   "ref": "AV-00436",
+   "title": null
+  },
+  {
+   "email": "margaret.rendell36@avonleigh-supporters.example",
+   "firstName": "Margaret",
+   "houseNo": "39",
+   "lastName": "Rendell",
+   "postcode": "BS22 1QF",
+   "ref": "AV-00437",
+   "title": null
+  },
+  {
+   "email": "neil.banwell37@avonleigh-supporters.example",
+   "firstName": "Neil",
+   "houseNo": "40",
+   "lastName": "Banwell",
+   "postcode": "BS23 2QG",
+   "ref": "AV-00438",
+   "title": null
+  },
+  {
+   "email": "olive.keel38@avonleigh-supporters.example",
+   "firstName": "Olive",
+   "houseNo": "41",
+   "lastName": "Keel",
+   "postcode": "BS24 3QH",
+   "ref": "AV-00439",
+   "title": null
+  },
+  {
+   "email": "peter.sealey39@avonleigh-supporters.example",
+   "firstName": "Peter",
+   "houseNo": "42",
+   "lastName": "Sealey",
+   "postcode": "BS22 4QJ",
+   "ref": "AV-00440",
+   "title": null
+  },
+  {
+   "email": "rita.pike40@avonleigh-supporters.example",
+   "firstName": "Rita",
+   "houseNo": "43",
+   "lastName": "Pike",
+   "postcode": "BS23 5QA",
+   "ref": "AV-00441",
+   "title": null
+  },
+  {
+   "email": "stuart.lydiard41@avonleigh-supporters.example",
+   "firstName": "Stuart",
+   "houseNo": "44",
+   "lastName": "Lydiard",
+   "postcode": "BS24 6QB",
+   "ref": "AV-00442",
+   "title": null
+  },
+  {
+   "email": "tessa.tapp42@avonleigh-supporters.example",
+   "firstName": "Tessa",
+   "houseNo": "45",
+   "lastName": "Tapp",
+   "postcode": "BS22 7QD",
+   "ref": "AV-00443",
+   "title": null
+  },
+  {
+   "email": "victor.trowbridge43@avonleigh-supporters.example",
+   "firstName": "Victor",
+   "houseNo": "46",
+   "lastName": "Trowbridge",
+   "postcode": "BS23 8QE",
+   "ref": "AV-00444",
+   "title": null
+  },
+  {
+   "email": "wendy.nettleship44@avonleigh-supporters.example",
+   "firstName": "Wendy",
+   "houseNo": "47",
+   "lastName": "Nettleship",
+   "postcode": "BS24 9QF",
+   "ref": "AV-00445",
+   "title": null
+  },
+  {
+   "email": "alan.uphill45@avonleigh-supporters.example",
+   "firstName": "Alan",
+   "houseNo": "48",
+   "lastName": "Uphill",
+   "postcode": "BS22 1QG",
+   "ref": "AV-00446",
+   "title": null
+  },
+  {
+   "email": "beryl.hensley46@avonleigh-supporters.example",
+   "firstName": "Beryl",
+   "houseNo": "49",
+   "lastName": "Hensley",
+   "postcode": "BS23 2QH",
+   "ref": "AV-00447",
+   "title": null
+  },
+  {
+   "email": "colin.oakes47@avonleigh-supporters.example",
+   "firstName": "Colin",
+   "houseNo": "50",
+   "lastName": "Oakes",
+   "postcode": "BS24 3QJ",
+   "ref": "AV-00448",
+   "title": null
+  },
+  {
+   "email": "ann.venn48@avonleigh-supporters.example",
+   "firstName": "Ann",
+   "houseNo": "51",
+   "lastName": "Venn",
+   "postcode": "BS22 4QA",
+   "ref": "AV-00449",
+   "title": null
+  },
+  {
+   "email": "brian.morcombe49@avonleigh-supporters.example",
+   "firstName": "Brian",
+   "houseNo": "52",
+   "lastName": "Morcombe",
+   "postcode": "BS23 5QB",
+   "ref": "AV-00450",
+   "title": null
+  },
+  {
+   "email": "carol.penrose50@avonleigh-supporters.example",
+   "firstName": "Carol",
+   "houseNo": "53",
+   "lastName": "Penrose",
+   "postcode": "BS24 6QD",
+   "ref": "AV-00451",
+   "title": null
+  },
+  {
+   "email": "derek.worle51@avonleigh-supporters.example",
+   "firstName": "Derek",
+   "houseNo": "54",
+   "lastName": "Worle",
+   "postcode": "BS22 7QE",
+   "ref": "AV-00452",
+   "title": null
+  },
+  {
+   "email": "elaine.ashdown52@avonleigh-supporters.example",
+   "firstName": "Elaine",
+   "houseNo": "55",
+   "lastName": "Ashdown",
+   "postcode": "BS23 8QF",
+   "ref": "AV-00453",
+   "title": null
+  },
+  {
+   "email": "frank.quantock53@avonleigh-supporters.example",
+   "firstName": "Frank",
+   "houseNo": "56",
+   "lastName": "Quantock",
+   "postcode": "BS24 9QG",
+   "ref": "AV-00454",
+   "title": null
+  },
+  {
+   "email": "gillian.yeo54@avonleigh-supporters.example",
+   "firstName": "Gillian",
+   "houseNo": "57",
+   "lastName": "Yeo",
+   "postcode": "BS22 1QH",
+   "ref": "AV-00455",
+   "title": null
+  },
+  {
+   "email": "howard.fairweather55@avonleigh-supporters.example",
+   "firstName": "Howard",
+   "houseNo": "58",
+   "lastName": "Fairweather",
+   "postcode": "BS23 2QJ",
+   "ref": "AV-00456",
+   "title": null
+  },
+  {
+   "email": "irene.rendell56@avonleigh-supporters.example",
+   "firstName": "Irene",
+   "houseNo": "59",
+   "lastName": "Rendell",
+   "postcode": "BS24 3QA",
+   "ref": "AV-00457",
+   "title": null
+  },
+  {
+   "email": "JEAN.CHOW@OUTLOOK.COM",
+   "firstName": "Jean",
+   "houseNo": "114",
+   "lastName": "Chow",
+   "postcode": "BS5 8FU",
+   "ref": "AV-00458",
+   "title": null
+  },
+  {
+   "email": "TARIQ.WEBB@BTINTERNET.COM",
+   "firstName": "Tariq",
+   "houseNo": "82",
+   "lastName": "Webb",
+   "postcode": "BS4 6BA",
+   "ref": "AV-00459",
+   "title": null
+  },
+  {
+   "email": "chiara.clarke@avonleigh-supporters.example",
+   "firstName": "Chiara",
+   "houseNo": "55",
+   "lastName": "Clarke",
+   "postcode": "BS26 4XN",
+   "ref": "AV-00460",
+   "title": null
+  }
+ ]
+}

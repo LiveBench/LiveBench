@@ -1,0 +1,40 @@
+name: Bug report
+description: Something in the harness, the sandbox, a grader, the website or LiveBench v1 is wrong.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        LiveBench v1 is frozen and its bugs are not fixed; grader bugs are fixed only in a release
+        ([CONTRIBUTING.md](https://github.com/LiveBench/LiveBench/blob/main/CONTRIBUTING.md#reporting-a-problem)).
+        Security problems go through private vulnerability reporting, not here.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part
+      options:
+        - Harness (run, judge, loop, model layer, tools)
+        - Sandbox image
+        - Grader (a category's scoring)
+        - Website / leaderboard
+        - LiveBench v1
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      description: The command, the model config (no keys), the task id, and the relevant lines of the run's output.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The release tag or commit, and the sandbox image digest if the sandbox is involved.

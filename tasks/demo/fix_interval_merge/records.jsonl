@@ -1,0 +1,1 @@
+{"task_id": "fix_interval_merge", "kind": "coding", "request": "The `intervals` package in your working directory has a bug report: \"merge_intervals gives wrong answers on some inputs\". Make merge_intervals match its docstring exactly, for all inputs. Add tests for the cases you fix.", "check": "PYTHONPATH=$PWD bash $GRADER/grade.sh"}

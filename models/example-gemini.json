@@ -1,0 +1,9 @@
+{
+  "protocol": "gemini",
+  "model": "gemini-2.5-pro",
+  "api_key_ref": "GEMINI_API_KEY",
+  "effort": "high",
+  "supports_image_input": true,
+  "context_length": 1048576,
+  "max_output_tokens": 65536
+}

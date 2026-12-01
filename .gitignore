@@ -1,52 +1,13 @@
-livebench/log
-
-# Python
 __pycache__/
 *.pyc
-*.egg-info
-dist
-.venv
-
-# Log
+.pytest_cache/
+.venv/
+venv/
+runs/
 *.log
-*.log.*
-#*.json
-!playground/deepspeed_config_s2.json
-!playground/deepspeed_config_s3.json
-*.jsonl
-
-# Editor
-.idea
-*.swp
-
-# Other
-.DS_Store
-wandb
-output
-*_strict.jsonl
-
-# Data
-*.pkl
-*.csv
-
-*~
-
-# Build
-build
-
-
-data
-
-core
-
+# Task data is data: a seed log is an input file, not a log of this checkout.
+!tasks/**/*.log
 .env
-
-livebench/answer_inspections
-livebench/question_edit
-
-trajectories
-
-prompts.txt
-
-# Local eval run configs
-livebench/agentic_code_runner/eval/config.json
+*.egg-info/
+build/
+dist/

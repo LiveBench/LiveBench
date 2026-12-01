@@ -1,0 +1,10 @@
+{
+  "protocol": "anthropic",
+  "model": "claude-sonnet-5-5",
+  "api_key_ref": "ANTHROPIC_API_KEY",
+  "effort": "high",
+  "supports_image_input": true,
+  "context_length": 1000000,
+  "max_output_tokens": 64000,
+  "stream": true
+}

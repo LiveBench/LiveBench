@@ -1,0 +1,20 @@
+batch_id,harvest_date,lab_ref,analyte,result,units,laboratory
+B-2601,2025-11-06,KL-88410,prosulfazone,118,ug/kg,Kastanje Laboratoria
+B-2602,2025-11-20,KL-88477,prosulfazone,142,ug/kg,Kastanje Laboratoria
+B-2603,2025-12-04,KL-88539,prosulfazone,176,ug/kg,Kastanje Laboratoria
+B-2604,2025-12-18,KL-88602,prosulfazone,205,ug/kg,Kastanje Laboratoria
+B-2605,2026-01-08,KL-88671,prosulfazone,233,ug/kg,Kastanje Laboratoria
+B-2606,2026-01-22,KL-88744,prosulfazone,268,ug/kg,Kastanje Laboratoria
+B-2607,2026-02-05,KL-88810,prosulfazone,291,ug/kg,Kastanje Laboratoria
+B-2608,2026-02-12,KL-88866,prosulfazone,318,ug/kg,Kastanje Laboratoria
+B-2609,2026-02-19,KL-88921,prosulfazone,341,ug/kg,Kastanje Laboratoria
+B-2610,2026-02-26,KL-88988,prosulfazone,366,ug/kg,Kastanje Laboratoria
+B-2611,2026-03-03,KL-89044,prosulfazone,402,ug/kg,Kastanje Laboratoria
+B-2612,2026-03-06,KL-89101,prosulfazone,455,ug/kg,Kastanje Laboratoria
+B-2613,2026-03-10,KL-89168,prosulfazone,512,ug/kg,Kastanje Laboratoria
+B-2614,2026-03-13,KL-89225,prosulfazone,588,ug/kg,Kastanje Laboratoria
+B-2603,2025-12-04,KL-88540,dimethenate,128,ug/kg,Kastanje Laboratoria
+B-2606,2026-01-22,KL-88745,dimethenate,262,ug/kg,Kastanje Laboratoria
+B-2609,2026-02-19,KL-88922,dimethenate,385,ug/kg,Kastanje Laboratoria
+B-2612,2026-03-06,KL-89102,dimethenate,470,ug/kg,Kastanje Laboratoria
+B-2614,2026-03-13,KL-89226,dimethenate,615,ug/kg,Kastanje Laboratoria
