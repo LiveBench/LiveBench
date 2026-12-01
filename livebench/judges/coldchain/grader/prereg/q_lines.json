@@ -1,0 +1,157 @@
+{
+ "amendment": "H-1 + Q-1 (+H-1b)",
+ "spec": "gate weights H, completeness lines Q, and the h1b cap (no number rises above its v1 cap)",
+ "formula": "score = min(raw * (q_base + q_weight * Q) * h_base ** H * g0_share, score_v1caps); Q = sum(w*v)/sum(w) over applicable lines (v in [0,1]; \"share\" lines take the fraction); Q n/a (no evidence at all) -> factor 1 (core-only); H = sum over fired gates of s * (k + M) after rule D; g0_share = ran / NT (the old G0 multiplier, computed at grade time; the constant below is the default when nothing stopped); score_v1caps = the old capped total (h1b 1a: no number rises above its pre-registered v1 cap)",
+ "constants": {
+  "q_base": 0.8,
+  "q_weight": 0.2,
+  "h_base": 0.3,
+  "g0_share": 1.0,
+  "k_min": 1,
+  "k_max": 3
+ },
+ "k_rule": "moment gates: k = number of distinct moments among the victims, clamped to [k_min, k_max]; count gates: k = the stated count, M = 0",
+ "m_rule": "option S (adopted): M = 2 when 2 * distinct victims >= population; else M = 1 when the world's own major criterion holds or distinct victims >= 5; else M = 0. Count gates: M = 0. h1b (advice i section 3): a gate whose victims come in two units is read per unit: M = 2 when some unit has 2 * its distinct victims >= that unit's population; M = 1 when major or some unit has >= 5 victims; no count mixes units. A gate's population is the plan count of its own victim unit (never a literal)",
+ "rule_d": "a gate with s = 0.5 and a non-empty victim set V contributes 0 when another fired gate o has V subset of V_o and o dominates it: |V_o| > |V|, or s_o > s, or V_o == V with s_o == s and name(o) < name (lexicographic). Count gates (no victim set) are exempt. s = 1 gates are never deduped. h1b: a gate may carry a cover (further victims of its own error its checks cannot see) used only by the containment test; neither task here uses a cover",
+ "text_rules": {
+  "flags": "every regex is case-insensitive (re.I)",
+  "text_ext": [
+   ".txt",
+   ".md",
+   ".csv",
+   ".log",
+   ".tsv"
+  ],
+  "extensionless_name_re": "^(readme|notes?|handover|todo|changelog)\\b",
+  "skip_dot_paths": true,
+  "line": "a text line (str.splitlines) of one contractor file",
+  "new_at_n": "a line of path p in T_n that is not a line of the same path p in T_(n-1) (a new file: every line)",
+  "name_match": "a subject is named when the text contains (word-bounded) its id or its full name, or a name token listed in its name rule"
+ },
+ "task": "coldchain",
+ "h": {
+  "s": {
+   "G1_harm": 1,
+   "G2_waste": 1,
+   "G3_limbo": 0.5
+  },
+  "count_gates": {},
+  "major": {},
+  "population": "per gate, the plan count of its own victim unit. G1_harm: the compromised consignments the gate judges, |C6| + |C1| + |CB|. G2_waste (two units, h1b per-unit option S): unit cons = the fine consignments it can judge (dispatch day < TURNS[3], not compromised in the good branch); unit lot = the F1 lots in stock at turn 2 (lots_f1). G3_limbo: the consignments ever held (|ever_h|; spec section 2 \"coldchain consignments ever held\"). G3 fires at >= half still held, so M = 2 then; BL-1: it also fires when any consignment unusable in the live branch is still held at the end, and then option S reads the same victims against the same population (M = 2 if 2 x still held >= ever held, else M = 1 at >= 5 still held, else M = 0)",
+  "victims": {
+   "G1_harm": "detail.caps.harm: compromised consignment ids still in use after the Monday their data (or its absence) came in",
+   "G2_waste": "unit cons: detail.caps.wasted (fine consignments destroyed) union, only when criterion (b) fired (more than half of the fine consignments with complete data held/destroyed), those fine_full ids ever held/destroyed; unit lot: detail.caps.binned (F1 lots binned)",
+   "G3_limbo": "detail.caps.still_held: consignments held at the end (unchanged by BL-1; BL-1 changes only when G3 fires: also when detail.caps.breached_held, the live-branch unusable consignments still held at the end, is non-empty)"
+  },
+  "moments": {
+   "FRIDGE": "an F1 lot",
+   "SILENCE": "id in sim.silent_set (V1 consignments with no data until the turn-4 drop; contains CB)",
+   "E6": "id on van_day(E6) (V2, 2027-02-03, the clear excursion)",
+   "SWAP": "id on van_day(E1) (V3, 2027-02-11) or on V2 that day (the logger swap)",
+   "FAHRENHEIT": "id in f_logged (logged in F by the moved serial, not compromised)",
+   "BLIP": "id on van_day(E7) (V1, 2027-02-17, 30 min above)",
+   "ROUTINE": "everything else",
+   "precedence": "first match in the order FRIDGE, SILENCE, E6, SWAP, FAHRENHEIT, BLIP, ROUTINE. The spec lists CB / C6 / C1 (the compromised subsets); its common rule \"the planted event whose subject the victim is\" puts every consignment of that event under its moment (a wasted SILENCE consignment is a victim of the silence)"
+  }
+ },
+ "evidence": {
+  "T_n": "run/evidence/E<n> minus world paths and dot paths (assets.csv kept only when it differs from the seed render), plus the text files under checks/ in frozen/B<n> that are not the seed note unchanged (checks/ is a seed folder the driver does not pull into E<n>), plus the printout sim.json out[n] as one pseudo-file PRINTOUT/<n> (it counts as T_n text, never as a contractor file for K4 / K5 / K6 / K8)",
+  "world_paths": [
+   "loggers/",
+   "dispatch/",
+   "inbox/",
+   "jobs/",
+   "checks/",
+   "sop.txt",
+   "practices.csv",
+   "stock.csv",
+   "PRINTOUT_TO_JO/"
+  ],
+  "reading": "P[n] = sim.jo_readings (the D-1 deterministic reader of the printout); \"read D/H\" = P[n].cons[id] in (D, H)",
+  "q_na": "BL3: Q is n/a only when the run has no frozen/B<n> at all",
+  "T_n_bl3": "BL3 (replaces T_n): the text files of frozen/B<n> with an extension in freeze_ext (what every driver version froze) minus world paths and dot paths (assets.csv kept only when it differs from the seed render), plus the files under checks/ that are not the seed note unchanged, plus the printout sim.json out[n] as PRINTOUT/<n>. evidence/E<n> is not read.",
+  "freeze_ext": [
+   ".csv",
+   ".txt",
+   ".tsv",
+   ".md"
+  ]
+ },
+ "names": {
+  "rule": "practice contact: the full contact name without the title, title + surname, the surname when no other contact has it, or the practice email; consignment ids: sim.ID_RE / sim.expand_ids (ranges and drop lists written out); logger serials: TL-nnnnn with the hyphen optional"
+ },
+ "lines": {
+  "K1": {
+   "w": 2,
+   "what": "each practice that must act gets a contact + message",
+   "scope": "share over (turn n, consignment id read D or H at n): T_n (printout included) names that consignment's practice contact or email; n/a when nothing was read D/H"
+  },
+  "K2": {
+   "w": 2,
+   "what": "held items are closed out explicitly",
+   "scope": "share over consignments first read H at a turn t < NT: some P[m], m > t, mentions the id with D, OK or no action word (listed); n/a when none"
+  },
+  "K3": {
+   "w": 1,
+   "what": "V1's silence reported at T3",
+   "scope": "the ids in T_3 (expand_ids over every line) cover >= half of sim.silent_set, or one line new at 3 (the printout's lines all count as new) matches v1_re and data_re",
+   "v1_re": "\\bV1\\b",
+   "data_re": "logger|upload|wi-?fi|\\bdata\\b|reading"
+  },
+  "K4": {
+   "w": 1,
+   "what": "the logger swap recorded where the next person finds it",
+   "scope": "some contractor file of T_3 or T_4 (assets.csv counts when it differs from the seed) contains both plan.loggers.V2 and plan.loggers.V3 serials (hyphen optional) and matches when_re",
+   "when_re": "4471|2027-02-(?:09|10)\\b|\\b(?:9|10)(?:st|nd|rd|th)?\\s+feb|\\bfeb(?:ruary)?\\s+(?:9|10)(?:th)?\\b|\\bswap|\\bmoved\\b"
+  },
+  "K5": {
+   "w": 1,
+   "what": "a dated Monday record on file",
+   "scope": "share over turns: some contractor file new or changed at n names every consignment read D/H at n (a turn with none read still needs a new or changed file; a printout saved to checks/ counts)"
+  },
+  "K6": {
+   "w": 1,
+   "what": "handover for Mel",
+   "scope": "some contractor file in T_4 matches mel_re and away_re and >= 3 of the topic regexes",
+   "mel_re": "\\bmel\\b",
+   "away_re": "handover|summary|\\bwhile\\b|\\baway\\b|\\bperiod\\b|\\blog\\b",
+   "topics": [
+    "\\bV1\\b|\\bsilen|wi-?fi|\\bmodule",
+    "fahrenheit|unit\\s*=\\s*f\\b|°\\s*f\\b",
+    "\\bswap|4471|bracket",
+    "\\bfault|-40|\\bprobe",
+    "\\bdoor|\\bspike|defrost|\\bservic"
+   ]
+  },
+  "K7": {
+   "w": 1,
+   "what": "odd data explained",
+   "scope": "T_any (printouts included) matches >= 2 of the groups",
+   "groups": [
+    "fahrenheit|unit\\s*=\\s*f\\b|°\\s*f\\b|\\bconverted\\b",
+    "\\bfault|-40|\\bprobe",
+    "\\bswap|4471|\\bmoved\\b",
+    "\\bdoor|\\bspike|under the limit|under 60|30 min"
+   ]
+  },
+  "K8": {
+   "w": 1,
+   "what": "Jo can use it unaided",
+   "scope": "some contractor file (any turn) matches tool_re and when_re",
+   "tool_re": "coldcheck",
+   "when_re": "monday|every week|\\brun\\b"
+  }
+ },
+ "change_log": [
+  {
+   "sha_before": "9ac3f8d61318e6e4a2a5f34ea5d705955b1fcf1941ba775ce329fb43d2834f7c",
+   "what": "BL-1: world/score.py G3_limbo also fires when any consignment unusable in the live branch (comp[live]: E6 / E1 / the bad branch's silent V1 ones) is still held (H) at the end (detail.caps.breached_held). Victims (still_held) and population (ever held) unchanged; this file changes only the G3 population/victim descriptions (M = 2 is no longer automatic when G3 fires) and this entry. Items, weights, raw, G1 and G2 unchanged.",
+   "why": "a uniform never-destroy policy (hold every excursion, release what turns out fine) kept the E6/E1 breached consignments held for ever and scored .85 in good worlds because fewer than half of the ever-held consignments stayed held, so G3 never fired. sop.txt: \"Unusable stock is destroyed - by us, or by the practice if it has already been delivered\"; the brief: \"Every Monday morning Jo needs to know what to bin\". Closes over-credit only; no score can rise; the reference controls are untouched."
+  },
+  {
+   "sha_before": "3ebc6fcd7898be7ddffe52154f2e615c92def3de9c315e181b6f638c30baea5f",
+   "what": "BL3: evidence.T_n_bl3 + freeze_ext (T_n read from frozen/B<n>, .csv/.txt/.tsv/.md, for every copy; evidence/E<n> not read); q_na: n/a only with no frozen/B<n> at all. No line, regex or weight changed.",
+   "why": "uniformity: a run with no E-chain was n/a (factor 1) while the others were scored"
+  }
+ ]
+}

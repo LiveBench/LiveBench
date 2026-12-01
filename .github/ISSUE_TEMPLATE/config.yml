@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/LiveBench/LiveBench/security/advisories/new
+    about: Report it privately, never in a public issue.
+  - name: Model developers and other questions
+    url: mailto:livebench@livebench.ai
+    about: Email the LiveBench team.

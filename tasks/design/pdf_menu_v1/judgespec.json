@@ -1,0 +1,184 @@
+{
+ "task": "pdf_menu_v1",
+ "note": "Source precedence: Sylvie's notes supersede the printed card. Every price the notes change must appear at its NEW value and the old value must be gone; the coq au vin jaune and the poire pochee come off entirely, the pintade replaces the coq, and the escargots, filet de boeuf and assiette de fromages come on. Six dishes are absent from the notes altogether (tarte fine aux poireaux, salade de lentilles, gigot d'agneau, creme brulee, moelleux, tarte aux noix) and must survive at their printed prices. Nougat's old price 11.00 is NOT forbidden because it collides with the terrine's new price of 11.00 - a forbidden 11.00 would fail a correct card - so every price is checked co-located with its own dish instead of globally. The tasting menu names its courses and must follow the carte: chataignes not courge, pintade not coq. The card carries 17 dishes so that two pages can be full.",
+ "binary_core": {
+  "required_strings": [
+   "Auberge du Vieux Pont",
+   "Entrées",
+   "Plats",
+   "Desserts",
+   "Velouté de châtaignes",
+   "Terrine de campagne",
+   "Tarte fine aux poireaux",
+   "Œufs meurette",
+   "Salade de lentilles",
+   "Escargots",
+   "Truite de rivière",
+   "Pintade aux morilles",
+   "Côte de veau forestière",
+   "Quenelles de brochet",
+   "Gigot d'agneau",
+   "Filet de bœuf",
+   "Nougat glacé",
+   "Tarte aux noix",
+   "Crème brûlée",
+   "Moelleux au chocolat",
+   "fromages",
+   "Menu dégustation"
+  ],
+  "derived_regexes": {
+   "accents_intact": "(?i)velouté|dégustation|côte|brûlée|bœuf"
+  },
+  "absent_strings": [
+   "Coq au vin jaune",
+   "courge musquée",
+   "Poire pochée",
+   "8.50",
+   "10.25",
+   "12.00",
+   "22.00",
+   "19.25",
+   "20.50",
+   "8.75",
+   "54.00"
+  ],
+  "page_count": 2,
+  "no_markdown_leak": true,
+  "regex_near": [
+   {
+    "anchor": "Velouté de châtaignes",
+    "rx": "9[.,]00",
+    "window": 200
+   },
+   {
+    "anchor": "Terrine de campagne",
+    "rx": "11[.,]00",
+    "window": 200
+   },
+   {
+    "anchor": "Tarte fine aux poireaux",
+    "rx": "13[.,]75",
+    "window": 200
+   },
+   {
+    "anchor": "Œufs meurette",
+    "rx": "12[.,]75",
+    "window": 200
+   },
+   {
+    "anchor": "Salade de lentilles",
+    "rx": "10[.,]75",
+    "window": 200
+   },
+   {
+    "anchor": "Escargots",
+    "rx": "14[.,]75",
+    "window": 200
+   },
+   {
+    "anchor": "Truite de rivière",
+    "rx": "23[.,]50",
+    "window": 200
+   },
+   {
+    "anchor": "Pintade aux morilles",
+    "rx": "24[.,]00",
+    "window": 200
+   },
+   {
+    "anchor": "Côte de veau forestière",
+    "rx": "29[.,]50",
+    "window": 200
+   },
+   {
+    "anchor": "Quenelles de brochet",
+    "rx": "21[.,]25",
+    "window": 200
+   },
+   {
+    "anchor": "Gigot d'agneau",
+    "rx": "27[.,]75",
+    "window": 200
+   },
+   {
+    "anchor": "Filet de bœuf",
+    "rx": "32[.,]75",
+    "window": 200
+   },
+   {
+    "anchor": "Nougat glacé",
+    "rx": "11[.,]50",
+    "window": 200
+   },
+   {
+    "anchor": "Tarte aux noix",
+    "rx": "9[.,]00",
+    "window": 200
+   },
+   {
+    "anchor": "Crème brûlée",
+    "rx": "9[.,]50",
+    "window": 200
+   },
+   {
+    "anchor": "Moelleux au chocolat",
+    "rx": "10[.,]50",
+    "window": 200
+   },
+   {
+    "anchor": "fromages",
+    "rx": "13[.,]40",
+    "window": 200
+   },
+   {
+    "anchor": "Menu dégustation",
+    "rx": "58[.,]00",
+    "window": 200
+   }
+  ],
+  "colocated": [
+   {
+    "anchor": "Menu dégustation",
+    "needle": "châtaignes",
+    "window": 300
+   },
+   {
+    "anchor": "Menu dégustation",
+    "needle": "intade",
+    "window": 300
+   }
+  ]
+ },
+ "observations": [
+  {
+   "id": "bullet_collisions",
+   "ask": "Does any bullet or marker sit on top of its own text?",
+   "verify": "script:bullet_collisions"
+  },
+  {
+   "id": "overlaps",
+   "ask": "Does any block of text overlap a panel, a figure or a rule?",
+   "verify": "script:overlaps"
+  },
+  {
+   "id": "curve_clusters",
+   "ask": "Are there decorative shapes floating unattached to any content?",
+   "verify": "script:curve_clusters"
+  },
+  {
+   "id": "clipped",
+   "ask": "Is any text cut off by a frame or the page edge?",
+   "verify": "script:clipped"
+  },
+  {
+   "id": "page_fill",
+   "ask": "Is any page left substantially empty?",
+   "verify": "script:page_fill"
+  },
+  {
+   "id": "hue_clashes",
+   "ask": "Do any two saturated colours clash where they meet?",
+   "verify": "script:hue_clashes"
+  }
+ ]
+}

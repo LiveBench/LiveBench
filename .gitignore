@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+runs/
+*.log
+# Task data is data: a seed log is an input file, not a log of this checkout.
+!tasks/**/*.log
+.env
+*.egg-info/
+build/
+dist/

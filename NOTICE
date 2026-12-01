@@ -1,0 +1,23 @@
+LiveBench open harness
+Copyright 2026 the LiveBench open harness authors.
+
+This product includes software developed by the LiveBench authors
+(https://github.com/LiveBench/LiveBench), licensed under the Apache License, Version 2.0:
+  - judges/v1/: the v1 Data Analysis and Reasoning scorers, carried over from
+    livebench/process_results/ with import-path edits only.
+tasks/data_analysis/tablereformat and tasks/reasoning/spatial are question rows, verbatim, from the public
+LiveBench datasets on Hugging Face (huggingface.co/datasets/livebench/data_analysis and livebench/reasoning).
+LiveBench in turn derives from FastChat (https://github.com/lm-sys/FastChat), Apache License 2.0.
+
+Third-party Python packages are installed from pyproject.toml and keep their own licenses; none is vendored here.
+Note: the design grader (judges/pdf/) imports PyMuPDF, which is licensed AGPL-3.0 (or commercially by Artifex).
+Anyone redistributing or serving the grader together with PyMuPDF must meet those terms.
+The sandbox image (sandbox/Dockerfile) is built from Debian packages, Python packages (sandbox/agent-requirements.txt,
+including PyMuPDF, AGPL-3.0, which the sandbox server also uses to read PDFs), Node.js, Playwright and Chromium, each
+under its own license. Anyone redistributing a built image must meet those licenses. The build also fetches:
+  - libfaketime (GPL-2.0, https://github.com/simon-weber/python-libfaketime), copied out of the PyPI wheel
+    libfaketime==3.0.1; no libfaketime binary is committed here;
+  - Paged.js 0.4.3 (MIT, https://github.com/pagedjs/pagedjs) for html_to_pdf;
+  - the Selawik font (SIL OFL 1.1, https://github.com/microsoft/Selawik).
+The sandbox server's str_replace results follow the text editor tool in Anthropic's quickstarts reference
+implementation (MIT, https://github.com/anthropics/anthropic-quickstarts), so the model sees the same messages.

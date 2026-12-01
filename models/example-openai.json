@@ -1,0 +1,10 @@
+{
+  "protocol": "openai",
+  "model": "gpt-5",
+  "api_key_ref": "OPENAI_API_KEY",
+  "use_responses_api": true,
+  "effort": "medium",
+  "supports_image_input": true,
+  "context_length": 400000,
+  "max_output_tokens": 64000
+}

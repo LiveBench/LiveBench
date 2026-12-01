@@ -1,5 +1,20 @@
 ## Changelog
 
+### 2026-12-01: LiveBench 2.0
+LiveBench 2.0 measures models as agents. A model gets a Linux sandbox, a fixed set of tools and a task, and works
+alone until it stops or runs out of turns; a grader then scores what it left behind. The categories are data analysis,
+reasoning, coding, browser, design, research and long agentic (a CLI task and an app task over several turns).
+ - This repository now holds 2.0 at the root: the harness, the sandbox image, the graders, one example task per
+   category and a demo suite. See `README.md`.
+ - The scored task sets are private and are not released, because a public task is a contaminated task.
+ - Data analysis and reasoning carry on from v1 and are graded by v1's own scorers, unchanged.
+ - LiveBench v1 is frozen in `v1/` and at the tag `v1-final`: no fixes and no new model configs. Its math, language,
+   instruction following, coding and agentic coding categories are v1 only.
+ - `LICENSE` is now the plain Apache License 2.0 text; the credit to FastChat, which v1 derives from, is in `NOTICE`.
+
+From now on, a change that can move a score (the agent loop's policy, a tool's behaviour, a grader) is listed here
+with the release that ships it.
+
 ### 2026-01-08
 Added a new math task (Integrals with Game) and a new data analysis task (consecutive events)
 - This version includes a new math task which introduces a game theory problem integraded with integral calculations.

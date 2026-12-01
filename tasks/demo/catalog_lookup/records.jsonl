@@ -1,0 +1,1 @@
+{"task_id": "catalog_lookup", "kind": "browser", "serve": "python3 -m http.server 8080 --bind 127.0.0.1 --directory site", "request": "A product catalog is served at http://127.0.0.1:8080/. Using the browser, find the cheapest Outdoor item that is currently in stock, and submit its SKU (just the SKU).", "answer": "OUT-9313"}

@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "livebench"
+version = "2.0.0"
+description = "LiveBench 2.0: the agent harness, sandbox image and graders behind livebench.ai."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.12"
+classifiers = [
+    "Programming Language :: Python :: 3",
+]
+# Exact versions are in constraints.txt: pip install -e . -c constraints.txt
+dependencies = [
+    "litellm",          # pinned in constraints.txt; the harness refuses any other version unless told why
+    "kubernetes>=29",   # the Kubernetes sandbox backend
+    "requests>=2.31",
+    "httpx",
+    "pillow",           # screenshot downscaling (livebench/harness/vision.py)
+    "numpy",            # the v1 Data Analysis / Reasoning scorers (livebench/judges/v1)
+    "pandas",           # the v1 tablejoin / tablereformat scorers
+    "pymupdf",          # reads and renders the design PDF on the runner (AGPL-3.0; see NOTICE)
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest",
+    "playwright",       # tests/test_design.py renders fixture HTML; those tests skip without it
+]
+
+[project.urls]
+Homepage = "https://livebench.ai"
+Repository = "https://github.com/LiveBench/LiveBench"
+"Bug Tracker" = "https://github.com/LiveBench/LiveBench/issues"
+
+# Run from a checkout (pip install -e .): tasks/, models/ and sandbox/ live at the repository root, beside the package.
+[tool.setuptools.packages.find]
+include = ["livebench*"]
+
+[tool.setuptools.package-data]
+livebench = ["**/*.md", "**/*.json"]
+
+[tool.ruff]
+line-length = 125
+extend-exclude = ["tasks", "livebench/judges/v1"]   # task data, and the v1 scorers kept as upstream wrote them
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "B006", "B008"]
+ignore = ["E741"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

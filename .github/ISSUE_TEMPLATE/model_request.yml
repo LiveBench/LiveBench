@@ -1,0 +1,51 @@
+name: Model request
+description: Ask for a model to be evaluated on the LiveBench leaderboard.
+title: 'Model request: <model name>'
+labels: [model-request]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One model per issue. Search the open requests first; if this model already has one, add a 👍 to it instead.
+        How we choose which models to run is in [CONTRIBUTING.md](https://github.com/LiveBench/LiveBench/blob/main/CONTRIBUTING.md#getting-a-model-on-the-leaderboard).
+        We do not post self-reported scores or scores from running this repository yourself.
+  - type: input
+    id: model
+    attributes:
+      label: Model name
+      placeholder: e.g. Example-Model 2 Pro
+    validations:
+      required: true
+  - type: input
+    id: provider
+    attributes:
+      label: Where it is publicly available
+      description: The public API (provider and its docs link) or the open weights and a public provider serving them.
+    validations:
+      required: true
+  - type: input
+    id: model_id
+    attributes:
+      label: Model id on that API
+      placeholder: e.g. example-model-2-pro-2026-11-01
+    validations:
+      required: true
+  - type: textarea
+    id: settings
+    attributes:
+      label: Recommended settings
+      description: Reasoning or effort levels, temperature, context length, anything the developer recommends.
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it belongs on the board
+      description: Optional. What makes it worth a slot (new frontier model, widely used open weights, new version).
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched the open model requests and this model has none.
+          required: true
+        - label: The model is reachable by anyone, not only through a private endpoint.
+          required: true

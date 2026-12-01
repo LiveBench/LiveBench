@@ -1,0 +1,9 @@
+{
+  "protocol": "openai",
+  "model": "Qwen/Qwen3-32B",
+  "base_url": "http://127.0.0.1:8000/v1",
+  "api_key": "EMPTY",
+  "supports_image_input": false,
+  "context_length": 131072,
+  "max_output_tokens": 16384
+}
