@@ -1,0 +1,12 @@
+{
+  "protocol": "openai",
+  "model": "openai/global.amazon.ergo-1.0",
+  "base_url": "https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1",
+  "auth": "bedrock",
+  "use_responses_api": true,
+  "effort": "max",
+  "stream": true,
+  "supports_image_input": false,
+  "context_length": 1048568,
+  "max_output_tokens": 131072
+}

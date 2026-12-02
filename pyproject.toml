@@ -26,6 +26,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+bedrock = [
+    "botocore",         # auth: bedrock mints Amazon Bedrock API keys from the host's AWS credentials
+]
 test = [
     "pytest",
     "playwright",       # tests/test_design.py renders fixture HTML; those tests skip without it

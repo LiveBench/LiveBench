@@ -14,6 +14,7 @@ from typing import Optional
 
 VALID_PROTOCOLS = ('openai', 'anthropic', 'gemini')
 VALID_EFFORTS = ('minimal', 'low', 'medium', 'high', 'xhigh', 'max')
+VALID_AUTHS = ('bedrock',)
 REPO_ROOT = Path(__file__).resolve().parents[2]
 MODELS_DIR = REPO_ROOT / 'models'
 # Registry endpoint fields that are not ModelConfig fields.
@@ -47,6 +48,9 @@ class ModelConfig:
     base_url: Optional[str] = None
     api_key: Optional[str] = None
     api_key_ref: Optional[str] = None
+    # 'bedrock': an Amazon Bedrock API key minted from the host's AWS credentials per call (harness/llm/bedrock_auth.py),
+    # for base_url https://bedrock-runtime.<region>.amazonaws.com/openai/v1; no api_key_ref. None: the key comes from the environment.
+    auth: Optional[str] = None
     effort: Optional[str] = None
     use_responses_api: Optional[bool] = None
     supports_image_input: Optional[bool] = None
@@ -140,6 +144,8 @@ class ModelConfig:
             raise ValueError(f'unknown protocol {self.protocol!r}; expected one of {VALID_PROTOCOLS}')
         if not self.model:
             raise ValueError('model is required')
+        if self.auth is not None and self.auth not in VALID_AUTHS:
+            raise ValueError(f'unknown auth {self.auth!r}; expected one of {VALID_AUTHS}')
         if self.effort and self.effort not in VALID_EFFORTS:
             raise ValueError(f'unknown effort {self.effort!r}')
         if self.stream and self.protocol == 'gemini':
