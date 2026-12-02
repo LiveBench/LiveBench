@@ -25,6 +25,7 @@ from litellm.responses.litellm_completion_transformation.transformation import L
 
 from livebench.harness.config import ModelConfig
 from livebench.harness import litellm_pin
+from livebench.harness.llm import bedrock_auth
 
 litellm.drop_params = True
 litellm.suppress_debug_info = True
@@ -658,9 +659,12 @@ class LitellmModel:
         self.compact_threshold = compact_threshold if compact_threshold is not None else (cfg.compact_threshold or 0)
         # One key per task run (run.py passes the task's run_id): see ModelConfig.session_affinity.
         self.session_key = session_key if cfg.resolved_session_affinity() else None
-        self.api_key = cfg.resolve_api_key()
-        if not self.api_key:
-            raise ValueError(f'no API key resolved for {cfg.display_name}: set api_key_ref or the provider env var')
+        # auth: bedrock -- the key is minted from this host's AWS credentials and read from the shared cache per call (it
+        # expires; harness/llm/bedrock_auth.py).
+        self._tokens = bedrock_auth.role_token_cache(cfg.base_url) if cfg.auth == 'bedrock' else None
+        self.api_key = None if self._tokens else cfg.resolve_api_key()
+        if not self.api_key and self._tokens is None:
+            raise ValueError(f'no API key resolved for {cfg.display_name}: set api_key_ref, auth: bedrock, or the provider env var')
         self.total_usage = {'prompt_tokens': 0, 'completion_tokens': 0, 'cached_tokens': 0, 'cache_creation_tokens': 0, 'calls': 0}
         self._exemption_logged = False
         self._tool_choice_auto_only = False
@@ -807,7 +811,8 @@ class LitellmModel:
             self._exemption_logged = True
 
     def _base_kwargs(self) -> dict:
-        kw = {'model': self.litellm_model, 'api_key': self.api_key, 'timeout': REQUEST_TIMEOUT_S}
+        api_key = self._tokens.get_token() if self._tokens is not None else self.api_key
+        kw = {'model': self.litellm_model, 'api_key': api_key, 'timeout': REQUEST_TIMEOUT_S}
         if self.cfg.base_url:
             kw['api_base'] = self.cfg.base_url
         if self.cfg.effort:
@@ -892,10 +897,15 @@ class LitellmModel:
         empty_replies = 0
         client_fallback_done = False
         rate_limited = 0
+        reauthed = False
         attempt = -1
         answered_s = 0.0      # AssistantTurn.attempts_s
         while attempt + 1 < self.max_retries:
             attempt += 1
+            if self._tokens is not None:
+                # Every attempt asks the cache, which re-mints ahead of expiry: one read per chat() call could send an
+                # expired key after a long rate-limit wait.
+                kw['api_key'] = self._tokens.get_token()
             t0 = time.time()
             try:
                 resp = (self._stream(kw, self._stream_idle_s) if self.cfg.stream and self.cfg.protocol == 'openai' and not self.uses_responses_api
@@ -988,6 +998,16 @@ class LitellmModel:
                 return turn
             except Exception as e:  # noqa: BLE001 - classify below
                 status = _provider_status(e)
+                if (self._tokens is not None and not reauthed
+                        and (status == 401 or isinstance(e, litellm.exceptions.AuthenticationError))):
+                    # A key the cache still held as valid was refused (expired early): drop it, mint a fresh one and
+                    # re-send once without spending an attempt. A second 401 is a real auth fault and raises.
+                    logging.warning(f'{self.cfg.display_name}: {self.cfg.auth} key refused ({str(e)[:160]}); '
+                                    f're-sending with a freshly minted key')
+                    self._tokens.invalidate()
+                    reauthed = True
+                    attempt -= 1
+                    continue
                 if self._rejects_tool_choice(e, kw):
                     # Some OpenAI-compatible hosts accept ONLY tool_choice='auto' and answer 'none' with a
                     # 400. The only non-auto caller is the wind-down turn, whose reminder already tells the

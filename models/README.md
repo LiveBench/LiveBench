@@ -9,6 +9,7 @@ JSON.
 | `example-anthropic.json` | An Anthropic model |
 | `example-gemini.json` | A Gemini model |
 | `example-local-vllm.json` | Any OpenAI-compatible server, here a local vLLM |
+| `example-bedrock.json` | A model on Amazon Bedrock's OpenAI-compatible endpoint, here Ergo 1.0, with `auth: bedrock` |
 
 The main fields: `protocol` (`openai`, `anthropic` or `gemini`), `model`, `base_url`, `api_key_ref` (the name of the
 environment variable holding the key), `effort`, `use_responses_api`, `supports_image_input`, `context_length`,
@@ -16,4 +17,6 @@ environment variable holding the key), `effort`, `use_responses_api`, `supports_
 `ModelConfig` in `livebench/harness/config.py`.
 
 Keys come from the environment, never from these files. `api_key` is accepted only for servers that ignore it, as in
-`example-local-vllm.json`.
+`example-local-vllm.json`. With `auth: bedrock` there is no key at all: the harness mints short-term Amazon Bedrock API
+keys from the host's AWS credentials (an instance profile, `AWS_PROFILE` or the usual chain) and re-mints them before they
+expire. It needs botocore (`pip install -e .[bedrock]`) and credentials allowed to invoke the model.
