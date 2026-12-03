@@ -10,6 +10,7 @@ JSON.
 | `example-gemini.json` | A Gemini model |
 | `example-local-vllm.json` | Any OpenAI-compatible server, here a local vLLM |
 | `example-bedrock.json` | A model on Amazon Bedrock's OpenAI-compatible endpoint, here Ergo 1.0, with `auth: bedrock` |
+| `example-glm-5.4.json` | GLM-5.4 on Z.AI's API (chat completions, `ZAI_API_KEY`) |
 
 The main fields: `protocol` (`openai`, `anthropic` or `gemini`), `model`, `base_url`, `api_key_ref` (the name of the
 environment variable holding the key), `effort`, `use_responses_api`, `supports_image_input`, `context_length`,

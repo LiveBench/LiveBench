@@ -1,0 +1,12 @@
+{
+  "protocol": "openai",
+  "model": "openai/glm-5.4",
+  "base_url": "https://api.z.ai/api/paas/v4",
+  "api_key_ref": "ZAI_API_KEY",
+  "use_responses_api": false,
+  "effort": "max",
+  "stream": true,
+  "supports_image_input": true,
+  "context_length": 1048576,
+  "max_output_tokens": 131072
+}
