@@ -1,0 +1,12 @@
+{
+  "protocol": "openai",
+  "model": "openai/qwen4-35b-a3b",
+  "base_url": "https://dashscope-us.aliyuncs.com/compatible-mode/v1",
+  "api_key_ref": "DASHSCOPE_API_KEY",
+  "use_responses_api": true,
+  "effort": "max",
+  "stream": true,
+  "supports_image_input": true,
+  "context_length": 1000000,
+  "max_output_tokens": 262144
+}

@@ -11,6 +11,8 @@ JSON.
 | `example-local-vllm.json` | Any OpenAI-compatible server, here a local vLLM |
 | `example-bedrock.json` | A model on Amazon Bedrock's OpenAI-compatible endpoint, here Ergo 1.0, with `auth: bedrock` |
 | `example-glm-5.4.json` | GLM-5.4 on Z.AI's API (chat completions, `ZAI_API_KEY`) |
+| `example-minimax-m4.json` | MiniMax M4 on MiniMax's API (Responses, `MINIMAX_API_KEY`) |
+| `example-qwen4-35b-a3b.json` | Qwen4-35B-A3B on Alibaba Model Studio, US (Virginia) region (Responses, `DASHSCOPE_API_KEY`) |
 
 The main fields: `protocol` (`openai`, `anthropic` or `gemini`), `model`, `base_url`, `api_key_ref` (the name of the
 environment variable holding the key), `effort`, `use_responses_api`, `supports_image_input`, `context_length`,
