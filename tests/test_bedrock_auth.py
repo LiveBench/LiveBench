@@ -2,6 +2,7 @@
 re-minted on schedule, near expiry and after a 401, so a run never dies mid-way on a key refresh."""
 import pytest
 
+from livebench.harness import litellm_pin
 from livebench.harness.config import ModelConfig
 from livebench.harness.llm import bedrock_auth as ba
 from livebench.harness.llm import litellm_model as lm
@@ -113,6 +114,8 @@ def test_bedrock_auth_401_is_resent_with_a_freshly_minted_key(monkeypatch):
         raise RuntimeError('stop here')
     monkeypatch.setattr(lm.litellm, 'completion', completion)
     monkeypatch.setattr(lm.time, 'sleep', lambda s: None)
+    # litellm.completion is replaced above, so no request is built and the installed version doesn't matter.
+    monkeypatch.setenv(litellm_pin.OVERRIDE_ENV, 'unit test: completion is mocked')
     cfg = ModelConfig(protocol='openai', model='openai/global.amazon.ergo-1.0', auth='bedrock', display_name='ergo',
                       base_url='https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1', use_responses_api=True)
     with pytest.raises(RuntimeError, match='stop here'):
