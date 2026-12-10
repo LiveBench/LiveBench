@@ -1,0 +1,14 @@
+{
+  "protocol": "openai",
+  "model": "muse-ember-1.1",
+  "base_url": "https://api.meta.ai/v1",
+  "api_key_ref": "META_API_KEY",
+  "use_responses_api": true,
+  "effort": "max",
+  "stream": true,
+  "supports_image_input": true,
+  "context_length": 1048576,
+  "max_output_tokens": 524288,
+  "prompt_cache_key": true,
+  "extra_kwargs": {"extra_body": {"include": ["reasoning.encrypted_content"]}}
+}
