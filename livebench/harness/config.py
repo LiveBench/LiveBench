@@ -25,6 +25,12 @@ POOL_SAME = ('protocol', 'api', 'model', 'effort', 'max_output_tokens', 'support
              'coordinate_grid', 'server_context_editing', 'server_compaction', 'compact_threshold', 'fallbacks', 'fallback_mode')
 
 
+def pool_key(field: str, value):
+    """What pool members must agree on for one POOL_SAME field. `model` compares its last path segment: the same model reached
+    through another router names it with that router's prefixes (`openai/glm-5.4` direct, `openai/z-ai/glm-5.4` on OpenRouter)."""
+    return value.rsplit('/', 1)[-1] if field == 'model' and isinstance(value, str) else value
+
+
 def active_endpoints(entry: dict) -> list[dict]:
     """The entry's active endpoints: one, or the members of one pool (equivalent endpoints with their own key or region, so
     a large run can use several providers' quota at once; a scheduler pins each job to one member)."""
@@ -35,7 +41,7 @@ def active_endpoints(entry: dict) -> list[dict]:
             raise ValueError(f"{entry.get('key')}: {len(active)} active endpoints {[e.get('id') for e in active]} and not one pool; "
                              f"name one with #<id> or give them the same `pool`")
         for f in POOL_SAME:
-            if len({json.dumps(e.get(f)) for e in active}) > 1:
+            if len({json.dumps(pool_key(f, e.get(f))) for e in active}) > 1:
                 raise ValueError(f"{entry.get('key')}: pool {active[0]['pool']!r} members differ in {f}: {[e.get(f) for e in active]}")
     return active
 
@@ -70,6 +76,11 @@ class ModelConfig:
     # multi-replica deployment. Fireworks caches prompts per replica; without the key the calls of one
     # task alternate replicas and re-prefill the whole history. Transport only. Default: on for Fireworks.
     session_affinity: Optional[bool] = None
+    # Responses API: send the same per-task key as `prompt_cache_key`, the host's documented routing hint for its prompt
+    # cache. Meta's /responses caches automatically but per backend: without a key, the same long prompt sent twice can miss
+    # both times; with one, it hits. One key per task, not per model: a single key would route every task to one backend.
+    # Off unless declared.
+    prompt_cache_key: Optional[bool] = None
     # Responses API + stream: when the host cuts a long stream (Fireworks closes /responses streams at ~600 s), poll
     # GET /responses/<id> for the finished response instead of regenerating. Only a host that keeps generating after the
     # cut and stores the result can serve it: a Fireworks DEDICATED deployment does; serverless Fireworks aborts the

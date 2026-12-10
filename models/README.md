@@ -13,6 +13,7 @@ JSON.
 | `example-glm-5.4.json` | GLM-5.4 on Z.AI's API (chat completions, `ZAI_API_KEY`) |
 | `example-minimax-m4.json` | MiniMax M4 on MiniMax's API (Responses, `MINIMAX_API_KEY`) |
 | `example-qwen4-35b-a3b.json` | Qwen4-35B-A3B on Alibaba Model Studio, US (Virginia) region (Responses, `DASHSCOPE_API_KEY`) |
+| `example-muse-ember-1.1.json` | Muse Ember 1.1 on Meta's Model API (Responses, `META_API_KEY`; streamed, since the API ends a non-streamed call at about 600 s; `prompt_cache_key` so one task's calls hit the same prompt cache) |
 
 The main fields: `protocol` (`openai`, `anthropic` or `gemini`), `model`, `base_url`, `api_key_ref` (the name of the
 environment variable holding the key), `effort`, `use_responses_api`, `supports_image_input`, `context_length`,

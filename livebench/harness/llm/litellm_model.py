@@ -657,8 +657,10 @@ class LitellmModel:
         # ModelConfig.compact_threshold_for(the run's mask trigger), so the release's ceiling sets it; a construction
         # without it (probes, tests) falls back to the endpoint's pinned compact_threshold.
         self.compact_threshold = compact_threshold if compact_threshold is not None else (cfg.compact_threshold or 0)
-        # One key per task run (run.py passes the task's run_id): see ModelConfig.session_affinity.
+        # One key per task run (run.py passes the task's run_id): see ModelConfig.session_affinity / prompt_cache_key.
         self.session_key = session_key if cfg.resolved_session_affinity() else None
+        on_responses = cfg.protocol == 'openai' and cfg.resolved_use_responses_api()
+        self.prompt_cache_key = session_key if cfg.prompt_cache_key and on_responses else None
         # auth: bedrock -- the key is minted from this host's AWS credentials and read from the shared cache per call (it
         # expires; harness/llm/bedrock_auth.py).
         self._tokens = bedrock_auth.role_token_cache(cfg.base_url) if cfg.auth == 'bedrock' else None
@@ -835,6 +837,9 @@ class LitellmModel:
         kw.pop('stream_idle_timeout', None)   # harness-only (see STREAM_IDLE_S), never sent to the provider
         if self.session_key:
             kw['extra_headers'] = {**(kw.get('extra_headers') or {}), 'x-session-affinity': self.session_key}
+        if self.prompt_cache_key:
+            # ModelConfig.prompt_cache_key: through extra_body, as server_compaction below, so it reaches /responses verbatim.
+            kw['extra_body'] = {**(kw.get('extra_body') or {}), 'prompt_cache_key': self.prompt_cache_key}
         if self.cfg.server_compaction:
             # ModelConfig.server_compaction: the Responses API's threshold compaction. extra_body reaches the /responses
             # body verbatim through litellm's bridge (as the native effort below does); litellm 1.105 types the parameter
