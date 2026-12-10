@@ -18,7 +18,9 @@ from kubernetes.client.rest import ApiException
 
 COMPUTER_API_PORT = 2200
 HOST_PORT_RANGE = (31000, 31999)
-FIXTURE_DB_IMAGE = 'postgres:16-alpine'
+# Fully qualified: podman resolves no short names unless registries.conf lists a search registry (containerd and Docker
+# default to docker.io, so this is the same image there).
+FIXTURE_DB_IMAGE = 'docker.io/library/postgres:16-alpine'
 SANDBOX_POD_LABEL = 'livebench-sandbox'
 # Egress policy on every sandbox pod. (1) No cloud instance metadata service: a sandbox that reaches IMDS holds the
 # node's instance role, and if that role can read the benchmark's private fixtures (graders, answer keys) the model can

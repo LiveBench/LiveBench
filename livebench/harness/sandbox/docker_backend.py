@@ -27,9 +27,9 @@ import time
 import urllib.request
 import uuid
 
-from livebench.harness.sandbox.k8s_backend import COMPUTER_API_PORT, SANDBOX_POD_LABEL, SandboxHandle, SandboxSpec
+from livebench.harness.sandbox.k8s_backend import (COMPUTER_API_PORT, FIXTURE_DB_IMAGE, SANDBOX_POD_LABEL, SandboxHandle,
+                                                  SandboxSpec)
 
-FIXTURE_DB_IMAGE = 'postgres:16-alpine'
 SANDBOX_NETWORK = 'livebench-sandbox'
 SANDBOX_NETWORK_OPTS = ('-o', 'com.docker.network.bridge.enable_icc=false')
 
