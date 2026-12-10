@@ -90,9 +90,9 @@ without them, since every task would otherwise end unmeasured and score 0:
 
 - **design**: the grader's vision votes and strict review need `GEMINI_API_KEY` and `ANTHROPIC_API_KEY`.
 - **design and research**: the model's search tools need a search provider. Set `LIVEBENCH_SEARCH_PROVIDER` to brave,
-  serper, serpapi or exa, with that provider's key (`BRAVE_API_KEY`, `SERPER_API_KEY`, `SERPAPI_API_KEY`,
-  `EXA_API_KEY`), or to `fixture` with `LIVEBENCH_SEARCH_FIXTURE=<json>` for a frozen corpus. `residue_limit_v3` is
-  answered from its seed files alone, so its grade does not depend on the web.
+  serper, serpapi, exa or keenable, with that provider's key (`BRAVE_API_KEY`, `SERPER_API_KEY`, `SERPAPI_API_KEY`,
+  `EXA_API_KEY`, `KEENABLE_API_KEY`), or to `fixture` with `LIVEBENCH_SEARCH_FIXTURE=<json>` for a frozen corpus. The
+  default remains brave. `residue_limit_v3` is answered from its seed files alone, so its grade does not depend on the web.
 
 ## Repository layout
 
