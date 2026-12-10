@@ -20,14 +20,18 @@ COMPUTER_API_PORT = 2200
 HOST_PORT_RANGE = (31000, 31999)
 FIXTURE_DB_IMAGE = 'postgres:16-alpine'
 SANDBOX_POD_LABEL = 'livebench-sandbox'
-# Egress policy on every sandbox pod: everything except the cloud instance metadata service. A sandbox that reaches IMDS
-# holds the node's instance role, and if that role can read the benchmark's private fixtures (graders, answer keys) the
-# model can download and replay them. A node-level iptables rule is lost on reboot;
-# this policy lives in the cluster API and the CNI's policy controller enforces it on any node. livebench/harness/run.py still
-# probes from inside the pod (SandboxClient.assert_sealed), because a cluster without a policy controller accepts the
-# object and enforces nothing.
+# Egress policy on every sandbox pod. (1) No cloud instance metadata service: a sandbox that reaches IMDS holds the
+# node's instance role, and if that role can read the benchmark's private fixtures (graders, answer keys) the model can
+# download and replay them. (2) No private addresses: the other sandboxes (pod IPs, and their published ports on the
+# node's IP) are there, and a task's fixture database and app answer without a per-sandbox secret, so one task's model
+# could read or rewrite another's graded state. DNS in kube-system is the one private destination a sandbox needs; the
+# harness still reaches the sandbox (ingress, and its replies). A node-level iptables rule is lost on reboot; this policy
+# lives in the cluster API and the CNI's policy controller enforces it on any node. livebench/harness/run.py still probes
+# from inside the pod (SandboxClient.assert_sealed), because a cluster without a policy controller accepts the object and
+# enforces nothing. The name is kept so an update replaces the earlier policy: policies add up.
 SANDBOX_NO_IMDS_POLICY_NAME = 'livebench-sandbox-no-imds'
 SANDBOX_IMDS_CIDR = '169.254.169.254/32'
+SANDBOX_PRIVATE_CIDRS = ('10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '100.64.0.0/10')
 
 
 def _fixture_db_container() -> list:
@@ -41,7 +45,8 @@ def _fixture_db_container() -> list:
         image=FIXTURE_DB_IMAGE,
         image_pull_policy='IfNotPresent',
         env=[client.V1EnvVar(name=k, value=v) for k, v in env.items()],
-        args=['-c', 'fsync=off', '-c', 'synchronous_commit=off', '-c', 'full_page_writes=off'],
+        # loopback only: the task reaches it at localhost in the pod; nothing outside the pod may
+        args=['-c', 'fsync=off', '-c', 'synchronous_commit=off', '-c', 'full_page_writes=off', '-c', 'listen_addresses=127.0.0.1'],
         volume_mounts=[client.V1VolumeMount(name='scratch', mount_path='/tmp', sub_path='pg')],
         startup_probe=client.V1Probe(
             _exec=client.V1ExecAction(command=['pg_isready', '-U', 'postgres', '-d', 'fixture']),
@@ -111,8 +116,14 @@ class K8sSandboxBackend:
             spec=client.V1NetworkPolicySpec(
                 pod_selector=client.V1LabelSelector(match_labels={'app': SANDBOX_POD_LABEL}),
                 policy_types=['Egress'],
-                egress=[client.V1NetworkPolicyEgressRule(
-                    to=[client.V1NetworkPolicyPeer(ip_block=client.V1IPBlock(cidr='0.0.0.0/0', _except=[SANDBOX_IMDS_CIDR]))])]))
+                egress=[
+                    client.V1NetworkPolicyEgressRule(to=[client.V1NetworkPolicyPeer(ip_block=client.V1IPBlock(
+                        cidr='0.0.0.0/0', _except=[SANDBOX_IMDS_CIDR, *SANDBOX_PRIVATE_CIDRS]))]),
+                    client.V1NetworkPolicyEgressRule(
+                        to=[client.V1NetworkPolicyPeer(namespace_selector=client.V1LabelSelector(
+                            match_labels={'kubernetes.io/metadata.name': 'kube-system'}))],
+                        ports=[client.V1NetworkPolicyPort(protocol=pr, port=53) for pr in ('UDP', 'TCP')]),
+                ]))
         net = client.NetworkingV1Api()
         try:
             net.create_namespaced_network_policy(self.namespace, policy)

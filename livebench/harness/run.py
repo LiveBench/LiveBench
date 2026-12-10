@@ -531,7 +531,8 @@ def main(argv=None):
     ap.add_argument('--model', required=True, help='path to a model config JSON, or inline JSON')
     ap.add_argument('--kubeconfig', help='kubeconfig; the harness creates one sandbox pod per task')
     ap.add_argument('--docker', action='store_true', help='create one local Docker container per task (no Kubernetes needed)')
-    ap.add_argument('--docker-network', default='bridge', help='--docker: the container network (e.g. slirp4netns under rootful podman)')
+    ap.add_argument('--docker-network', default=None, help='--docker: the container network; default: livebench-sandbox, '
+                    'a bridge with inter-container traffic off, so sandboxes cannot reach each other (e.g. slirp4netns under rootful podman)')
     ap.add_argument('--sandbox-url', help='attached mode: use this already-running sandbox (e.g. http://127.0.0.1:2200 in a runner pod); forces concurrency 1')
     ap.add_argument('--sandbox-auth', default=os.environ.get('SANDBOX_AUTH', ''), help='auth string (X-Sandbox-Auth header) for --sandbox-url')
     ap.add_argument('--upload', help='s3 prefix (s3://<bucket>/<path>) to copy the run dir to when done')

@@ -39,6 +39,13 @@ database, a language toolchain) `FROM` this one. `app/` is one.
   NetworkPolicy for this. With the Docker backend on a cloud VM, block it on the host, for example:
   `iptables -I DOCKER-USER -d 169.254.169.254 -j REJECT`. Either way the harness probes from inside the sandbox before
   every task and refuses to run in one that is not sealed.
+- **Sandboxes cannot reach each other.** With `--concurrency` above 1, tasks run side by side, and each task's fixture
+  database and app answer without a per-sandbox secret. So the Docker backend puts every sandbox on `livebench-sandbox`,
+  a bridge network with inter-container traffic off, and the Kubernetes backend's NetworkPolicy blocks egress to
+  private addresses (other pods and node ports) except DNS. The fixture database listens on loopback only. If you pass
+  your own `--docker-network`, keep inter-container traffic off on it. Podman cannot turn it off on a bridge, so
+  under podman pass `--docker-network slirp4netns` (each sandbox gets its own network stack); the harness refuses to
+  start otherwise.
 - **Network.** The model needs outbound internet only for tasks that browse or search live (`browser`, `research`
   with a live provider). The harness reaches the sandbox through its API port, which the Docker backend publishes on
   127.0.0.1 only, so `--docker-network none` and `--internal` networks do not work (they drop the published port).
