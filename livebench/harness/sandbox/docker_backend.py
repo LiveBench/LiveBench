@@ -5,7 +5,14 @@ livebench/harness/run.py treats the two alike: `--docker` instead of `--kubeconf
 fixture database (Suite.needs_fixture_db) is a second container sharing the sandbox's network namespace, so the task
 reaches it at 127.0.0.1:5432 exactly as in a pod.
 
-Isolation: what the k8s backend's NetworkPolicy does (no instance-metadata egress) is the host's job here. On a cloud VM,
+Isolation between sandboxes: by default every sandbox joins one dedicated bridge network, SANDBOX_NETWORK, created with
+inter-container traffic off (enable_icc=false), so a sandbox cannot open a connection to another sandbox's database, app
+or API; the fixture database also listens on loopback only. `--docker-network` overrides the network. Podman's bridge has no such option, so under
+podman pass `--docker-network slirp4netns`, which gives each sandbox its own network stack (it reaches the internet, not
+the other sandboxes or the host's loopback). An override that puts sandboxes on a shared bridge with inter-container
+traffic on lets them reach each other.
+
+Isolation from the host: what the k8s backend's NetworkPolicy does (no instance-metadata egress) is the host's job here. On a cloud VM,
 either run with no instance role or set the metadata hop limit to 1 (IMDSv2), which already keeps bridge-networked
 containers from reaching it. livebench/harness/run.py refuses any sandbox that can reach credentials (SandboxClient.assert_sealed),
 whatever the backend.
@@ -23,6 +30,8 @@ import uuid
 from livebench.harness.sandbox.k8s_backend import COMPUTER_API_PORT, SANDBOX_POD_LABEL, SandboxHandle, SandboxSpec
 
 FIXTURE_DB_IMAGE = 'postgres:16-alpine'
+SANDBOX_NETWORK = 'livebench-sandbox'
+SANDBOX_NETWORK_OPTS = ('-o', 'com.docker.network.bridge.enable_icc=false')
 
 
 def _docker(*args: str, check: bool = True, timeout: int = 600) -> str:
@@ -50,10 +59,28 @@ def _mem(q: str) -> str:
 
 
 class DockerSandboxBackend:
-    def __init__(self, network: str = 'bridge'):
+    def __init__(self, network: str | None = None):
         _docker('version', '--format', '{{.Server.Version}}', timeout=30)
-        self.network = network
+        self.network = network or self.ensure_network()
         self.namespace = 'docker'
+
+    @staticmethod
+    def ensure_network() -> str:
+        """SANDBOX_NETWORK, created on first use with inter-container traffic off; refuses an existing network of that name
+        that lets containers reach each other (made by hand or by another tool)."""
+        found = _docker('network', 'ls', '--filter', f'name=^{SANDBOX_NETWORK}$', '--format', '{{.Name}}')
+        if not found:
+            try:
+                _docker('network', 'create', '--driver', 'bridge', *SANDBOX_NETWORK_OPTS, SANDBOX_NETWORK)
+            except RuntimeError as e:   # podman: its bridge has no enable_icc option
+                raise RuntimeError('this container engine cannot turn off traffic between containers on a bridge network, so '
+                                   'sandboxes could reach each other: pass --docker-network slirp4netns (podman: each sandbox '
+                                   f'gets its own network stack) or a network you have isolated yourself ({e})') from e
+        opts = json.loads(_docker('network', 'inspect', '--format', '{{json .Options}}', SANDBOX_NETWORK) or '{}') or {}
+        if opts.get('com.docker.network.bridge.enable_icc') != 'false':
+            raise RuntimeError(f'docker network {SANDBOX_NETWORK} lets containers reach each other (enable_icc is not false): '
+                               f'remove it (docker network rm {SANDBOX_NETWORK}) so the harness recreates it, or pass --docker-network')
+        return SANDBOX_NETWORK
 
     def create(self, spec: SandboxSpec, name_prefix: str = 'sbx', ready_timeout: int = 600) -> SandboxHandle:
         name = f'{name_prefix}-{uuid.uuid4().hex[:10]}'.lower().replace('_', '-')
@@ -74,7 +101,8 @@ class DockerSandboxBackend:
             if spec.fixture_db:
                 _docker('run', '-d', '--name', f'{name}-db', '--network', f'container:{name}', '--label', f'sandbox={name}',
                         '-e', 'POSTGRES_USER=postgres', '-e', 'POSTGRES_PASSWORD=postgres', '-e', 'POSTGRES_DB=fixture',
-                        FIXTURE_DB_IMAGE, '-c', 'fsync=off', '-c', 'synchronous_commit=off', '-c', 'full_page_writes=off')
+                        FIXTURE_DB_IMAGE, '-c', 'fsync=off', '-c', 'synchronous_commit=off', '-c', 'full_page_writes=off',
+                        '-c', 'listen_addresses=127.0.0.1')   # loopback only: the task reaches it at localhost
             ports = json.loads(_docker('inspect', '--format', '{{json .NetworkSettings.Ports}}', name))
             host_port = int(ports[f'{COMPUTER_API_PORT}/tcp'][0]['HostPort'])
             published = {n: int(ports[f'{p}/tcp'][0]['HostPort']) for n, p in spec.publish_ports.items()}

@@ -62,7 +62,8 @@ def test_demo_task_in_docker(tmp_path, task_id):
         where = ['--sandbox-url', ATTACHED_URL, '--sandbox-auth', os.environ['SANDBOX_AUTH']]
         env['LIVEBENCH_ALLOW_UNSEALED_SANDBOX'] = 'attached image test'
     else:
-        where = ['--docker', '--image', IMAGE, '--docker-network', os.environ.get('LIVEBENCH_TEST_DOCKER_NETWORK', 'bridge')]
+        net = os.environ.get('LIVEBENCH_TEST_DOCKER_NETWORK')   # default: the harness's own isolated network
+        where = ['--docker', '--image', IMAGE] + (['--docker-network', net] if net else [])
     res = subprocess.run([sys.executable, '-m', 'livebench.harness.run', '--suite', 'demo', '--task-id', task_id, *where,
                           '--model', json.dumps(model), '--out', str(out), '--label', 'docker', '--judge',
                           '--allow-unpinned-litellm', 'test'],
