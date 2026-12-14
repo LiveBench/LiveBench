@@ -14,6 +14,7 @@ changed files out, and grades them in a clean directory: in a separate `grader` 
 """
 from __future__ import annotations
 
+import json
 import os
 import shlex
 import uuid
@@ -25,7 +26,7 @@ from livebench.harness.sandbox.client import SandboxClient
 from livebench.harness.tools.base import Tool
 from livebench.harness.tools.coding import CodingBashTool, RunTestsTool, SubmitFixTool
 from livebench.harness.tools.files import BatchFileReadTool, BatchFileStrReplaceTool, BatchFileWriteTool, GrepTool
-from livebench.judges.coding import grade, parse_outcomes
+from livebench.judges.coding import grade
 from livebench.runners.base import Suite, TaskRecord
 from livebench.runners.sandbox_io import diff_manifests, local_manifest, push_dir, push_files, read_file, remote_manifest
 
@@ -34,6 +35,62 @@ SANDBOX_HOME = os.environ.get('LIVEBENCH_SANDBOX_HOME', '/home/ubuntu')
 WORKSPACE = f'{SANDBOX_HOME}/workspace'
 MAX_CHANGED_FILES = 200
 MAX_FILE_BYTES = 2_000_000
+
+# Runs inside the grader sandbox with PYTHONSAFEPATH=1 so repository files (e.g. a dropped pytest.py) cannot shadow
+# pytest. Reads the node ids and randomized report path from a spec file, unlinks both runner and spec before importing
+# repository code, clears sys.argv so hidden node ids are not exposed there, and records per-node outcomes via a pytest
+# plugin to JSON instead of scraping stdout.
+_PYTEST_RUNNER_PY = r'''
+import json
+import os
+import sys
+import pytest
+
+
+class _OutcomePlugin:
+    def __init__(self):
+        self.outcomes = {}
+
+    def pytest_runtest_logreport(self, report):
+        if report.when == 'setup':
+            if report.failed:
+                self.outcomes[report.nodeid] = 'ERROR'
+            elif report.skipped:
+                self.outcomes[report.nodeid] = 'XFAIL' if hasattr(report, 'wasxfail') else 'SKIPPED'
+        elif report.when == 'call':
+            if report.passed:
+                self.outcomes[report.nodeid] = 'XPASS' if hasattr(report, 'wasxfail') else 'PASSED'
+            elif report.failed:
+                self.outcomes[report.nodeid] = 'FAILED'
+            elif report.skipped:
+                self.outcomes[report.nodeid] = 'XFAIL' if hasattr(report, 'wasxfail') else 'SKIPPED'
+        elif report.when == 'teardown' and report.failed:
+            self.outcomes[report.nodeid] = 'ERROR'
+
+
+def main():
+    spec_path = sys.argv[1]
+    with open(spec_path, encoding='utf-8') as f:
+        spec = json.load(f)
+    for p in (spec_path, __file__):
+        try:
+            os.unlink(p)
+        except OSError:
+            pass
+    sys.argv = ['pytest']
+    sys.path.insert(0, os.getcwd())
+    plugin = _OutcomePlugin()
+    rc = int(pytest.main(['-q', '-rA', '-p', 'no:cacheprovider', '--', *spec['nodes']], plugins=[plugin]))
+    with open(spec['report'], 'w', encoding='utf-8') as f:
+        json.dump({'rc': rc, 'outcomes': plugin.outcomes}, f)
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(rc)
+
+
+if __name__ == '__main__':
+    main()
+'''
 
 SYSTEM_PROMPT = """You are an expert software engineer working alone in a repository checkout. Fix the problem the user reports.
 
@@ -125,23 +182,42 @@ class CodingSuite(Suite):
 
     def _run_tests(self, grader: SandboxClient, task: TaskRecord, overlay: dict, deleted: list[str], ctx: dict):
         spec = task.raw['grading']
-        root = f'/tmp/grade-{uuid.uuid4().hex[:12]}'
-        push_dir(grader, self._task_dir(task) / 'repo', root)
-        if overlay:
-            push_files(grader, overlay, root)
-        for rel in deleted:
-            grader.run(f'rm -f {shlex.quote(f"{root}/{rel}")}')
-        hidden = self._task_dir(task) / 'hidden'
-        if hidden.is_dir():
-            push_dir(grader, hidden, root)
-        nodes = ' '.join(shlex.quote(n) for n in spec['fail_to_pass'] + spec['pass_to_pass'])
-        res = grader.execute_command(f'cd {root} && PYTHONDONTWRITEBYTECODE=1 timeout 900 python3 -m pytest -q -rA '
-                                     f'-p no:cacheprovider {nodes} 2>&1 | tail -n 400', timeout=960)
-        out = res.get('output') or ''
-        ctx['pytest_tail'] = out[-4000:]
-        grader.run(f'rm -rf {root}')
-        outcomes = parse_outcomes(out)
-        return outcomes or None
+        run_tag = uuid.uuid4().hex[:12]
+        root = f'/tmp/grade-{run_tag}'
+        meta = f'/tmp/grade-meta-{run_tag}'
+        report = f'{meta}/report-{uuid.uuid4().hex[:12]}.json'
+        nodes = list(spec['fail_to_pass'] + spec['pass_to_pass'])
+        try:
+            push_dir(grader, self._task_dir(task) / 'repo', root)
+            if overlay:
+                push_files(grader, overlay, root)
+            for rel in deleted:
+                grader.run(f'rm -f {shlex.quote(f"{root}/{rel}")}')
+            hidden = self._task_dir(task) / 'hidden'
+            if hidden.is_dir():
+                push_dir(grader, hidden, root)
+            push_files(grader, {
+                'runner.py': _PYTEST_RUNNER_PY.encode(),
+                'spec.json': json.dumps({'nodes': nodes, 'report': report}).encode(),
+            }, meta)
+            res = grader.execute_command(
+                f'cd {root} && PYTHONDONTWRITEBYTECODE=1 PYTHONSAFEPATH=1 timeout 900 '
+                f'python3 {shlex.quote(f"{meta}/runner.py")} {shlex.quote(f"{meta}/spec.json")} 2>&1',
+                timeout=960,
+            )
+            out = res.get('output') or ''
+            ctx['pytest_tail'] = out[-4000:]
+            raw_report = read_file(grader, report, MAX_FILE_BYTES)
+        finally:
+            grader.run(f'rm -rf {shlex.quote(root)} {shlex.quote(meta)}')
+        if not raw_report:
+            return None
+        try:
+            data = json.loads(raw_report.decode('utf-8'))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            return None
+        outcomes = data.get('outcomes')
+        return outcomes if isinstance(outcomes, dict) and outcomes else None
 
     @staticmethod
     def _record(ctx: dict, result: dict):
