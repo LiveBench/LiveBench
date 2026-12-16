@@ -1,0 +1,11 @@
+{
+  "protocol": "openai",
+  "model": "gpt-6.3-astra",
+  "base_url": "https://api.openai.com/v1",
+  "api_key_ref": "OPENAI_API_KEY",
+  "use_responses_api": true,
+  "effort": "max",
+  "supports_image_input": true,
+  "max_output_tokens": 128000,
+  "server_compaction": true
+}

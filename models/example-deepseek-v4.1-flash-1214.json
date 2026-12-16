@@ -1,0 +1,12 @@
+{
+  "protocol": "openai",
+  "model": "deepseek-flash",
+  "base_url": "https://api.deepseek.com/v1",
+  "api_key_ref": "DEEPSEEK_API_KEY",
+  "use_responses_api": true,
+  "effort": "max",
+  "stream": true,
+  "supports_image_input": true,
+  "context_length": 1048576,
+  "max_output_tokens": 393216
+}
