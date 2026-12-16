@@ -618,7 +618,7 @@ def _pinned_tickets(messages: list[dict], cut: int) -> list[dict]:
     return [m for m in messages[2:2 + cut] if TICKET_KEY in m]
 
 
-def ceiling_cut(messages: list[dict], cut: int = 0, budget: ContextBudget = UNIFORM_BUDGET) -> int:
+def ceiling_cut(messages: list[dict], cut: int = 0, budget: ContextBudget = UNIFORM_BUDGET, force: bool = False) -> int:
     """Final rail: how many of the oldest non-head messages to drop. Never drops the system message,
     the first user message, or the user message that opened any later turn (marked TICKET_KEY).
 
@@ -646,9 +646,13 @@ def ceiling_cut(messages: list[dict], cut: int = 0, budget: ContextBudget = UNIF
     """
     head, rest = messages[:2] + _pinned_tickets(messages, cut), messages[2 + cut:]
     sigs = budget.count_replayed_thoughts
-    if approx_tokens(head + rest, sigs) <= budget.ceiling:
+    if not force and approx_tokens(head + rest, sigs) <= budget.ceiling:
         return cut
-    while rest and approx_tokens(head + rest, sigs) > budget.target:
+    # `force` (the server-edit path re-sizing a cut it has already decided on, AgentLoop._request_messages): the caller
+    # knows a cut is due; drop at least one turn, then on down to the target as always.
+    first = force
+    while rest and (first or approx_tokens(head + rest, sigs) > budget.target):
+        first = False
         # drop a whole assistant+tool pair so tool_call ids stay consistent
         dropped = rest.pop(0)
         cut += 1
@@ -729,7 +733,7 @@ class AgentLoop:
     def __init__(self, model: LitellmModel, tools: list[Tool], system_prompt: str, iteration_limit: int,
                  wrap_up_at: Optional[int] = None, wrap_up_text: str = DEFAULT_WRAP_UP_TEXT,
                  transcript_cb: Optional[Callable[[dict], None]] = None, supports_images: bool = False,
-                 bare_text_reprompts: int = 0, budget: ContextBudget = UNIFORM_BUDGET,
+                 bare_text_reprompts: int = 0, bare_text_nudge: Optional[str] = None, budget: ContextBudget = UNIFORM_BUDGET,
                  fresh_context_per_turn: bool = False, checkpoint_cb: Optional[Callable[[], None]] = None,
                  server_context_editing: bool = False, server_compaction: int = 0,
                  turn_wall_limit_s: Optional[float] = None, clock: Callable[[], float] = time.monotonic):
@@ -774,6 +778,7 @@ class AgentLoop:
         self.wrap_up_at = wrap_up_at
         self.wrap_up_text = wrap_up_text
         self.bare_text_reprompts = bare_text_reprompts
+        self.bare_text_nudge = bare_text_nudge or BARE_TEXT_NUDGE   # a suite whose finishing tool is not `stop` words its own
         self._bare_text_used = 0
         self._length_cut_used = 0
         self.transcript_cb = transcript_cb or (lambda ev: None)
@@ -869,6 +874,12 @@ class AgentLoop:
         context = self._context()
         if self.server_compaction:
             return self._server_compaction_request(context)
+        if self.server_context_editing:
+            # Measure what will be sent. After a rail cut the wire copy carries no thinking for the turns that existed at
+            # the cut (_rail_strip); the history still does. Measuring the history kept the rail firing on thinking that
+            # was no longer sent: each cut left the request at a quarter to a half of the one before it, against three
+            # quarters or more on every other path, and it fired again while the real request was far under the ceiling.
+            context = self._wire_view(context)
         masked = mask_old_screenshots(mask_old_tool_results(context, self.budget.mask_trigger, self.budget.count_replayed_thoughts))
         cut_before = self._rail_cut
         self._rail_cut = ceiling_cut(masked, self._rail_cut, self.budget)
@@ -878,7 +889,13 @@ class AgentLoop:
                 return self._request_messages()
             return strip_internal_keys(kept)
         if self._rail_cut > cut_before:
+            # The cut invalidates the thinking of every turn it keeps, so the wire copy drops that too. Size the cut on
+            # the request as it will go out, not on the one that still carried the thinking: sized on the latter it took
+            # the history down to the target and the strip then took out as much again.
             self._rail_strip = len(context)
+            context = self._wire_view(context)
+            masked = mask_old_screenshots(mask_old_tool_results(context, self.budget.mask_trigger, self.budget.count_replayed_thoughts))
+            self._rail_cut = ceiling_cut(masked, cut_before, self.budget, force=True)
             logging.info(f'context policy (server-side): the rail cut invalidates the kept turns\' thinking; stripping it from the '
                          f'{len(context)} messages that exist now (later turns keep theirs)')
         return self._server_edit_request(context, masked)
@@ -933,6 +950,28 @@ class AgentLoop:
         rail = self.budget.at(max(self.budget.ceiling, 2 * self.server_compaction))
         return strip_internal_keys(apply_cut(sent, ceiling_cut(visible, 0, rail)))
 
+    def _wire_view(self, context: list[dict]) -> list[dict]:
+        """`context` as the server-edit path sends it: the assistant turns that existed at the last rail cut without
+        their thinking (_rail_strip), everything else the same objects. Idempotent; the history itself is untouched.
+
+        litellm's replayed message carries the thinking a second time inside `provider_specific_fields`. The Anthropic
+        request is built from the top-level `thinking_blocks` alone, so that copy never reaches the wire, but the size
+        estimate de-duplicates it only while the top-level key is there (_estimation_view): left in place, a stripped
+        turn measured exactly as an unstripped one. The copy is removed with the original so the view is what is sent."""
+        if not self._rail_strip:
+            return context
+        out = []
+        for i, m in enumerate(context):
+            psf = m.get('provider_specific_fields')
+            dup = isinstance(psf, dict) and any(k in psf for k in REASONING_REPLAY_KEYS)
+            if i < self._rail_strip and m.get('role') == 'assistant' and (dup or any(k in m for k in REASONING_REPLAY_KEYS)):
+                m = {k: v for k, v in m.items() if k not in REASONING_REPLAY_KEYS}
+                if dup:
+                    rest = {k: v for k, v in psf.items() if k not in REASONING_REPLAY_KEYS}
+                    m = {**m, 'provider_specific_fields': rest} if rest else {k: v for k, v in m.items() if k != 'provider_specific_fields'}
+            out.append(m)
+        return out
+
     def _server_edit_request(self, context: list[dict], masked: list[dict]) -> list[dict]:
         """ModelConfig.server_context_editing: the request with nothing before the rail's cut edited client-side.
 
@@ -944,9 +983,7 @@ class AgentLoop:
                         if m.get('role') == 'tool' and m is not o and m.get('content') == ELIDED_STUB}
         masked_carriers = {o['_image_for']: m for m, o in zip(masked, context) if _is_image_carrier(o)}
         image_cleared = {k for k, m in masked_carriers.items() if not _has_live_image(m)}
-        if self._rail_strip:
-            context = [({k: v for k, v in m.items() if k not in REASONING_REPLAY_KEYS} if m.get('role') == 'assistant' else m)
-                       if i < self._rail_strip else m for i, m in enumerate(context)]
+        context = self._wire_view(context)
         sent = strip_internal_keys(fold_screenshots(apply_cut(context, self._rail_cut), masked_carriers))
         edit = choose_server_edit(sent, text_cleared, image_cleared)
         self._context_management = edit.context_management()
@@ -1091,8 +1128,8 @@ class AgentLoop:
                             # reject an assistant message with neither content nor tool_calls. Nudge without
                             # it in the history; the transcript above keeps the turn.
                             self.messages.pop()
-                        self.messages.append({'role': 'user', 'content': BARE_TEXT_NUDGE})
-                        self._emit('user', content=BARE_TEXT_NUDGE, bare_text_nudge=self._bare_text_used)
+                        self.messages.append({'role': 'user', 'content': self.bare_text_nudge})
+                        self._emit('user', content=self.bare_text_nudge, bare_text_nudge=self._bare_text_used)
                         continue
                     # A text-only assistant turn ends the run (no final-confirmation nudge).
                     self.stats.finish_reason = 'assistant_text' if turn.content.strip() else 'empty_response'
