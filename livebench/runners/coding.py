@@ -54,6 +54,9 @@ class CodingSuite(Suite):
     task_file = 'tasks/coding'
     iteration_limit = 60
     bare_text_reprompts = 2
+    # The finishing tool here is submit_fix, not `stop`: a final summary written as a message gets a nudge that names it.
+    bare_text_nudge = ('You ended your message without calling any tool. If your change is complete, call submit_fix now: '
+                       'the run is only finished once it is called. Otherwise continue by calling tools.')
 
     def system_prompt(self, task: TaskRecord, ctx: dict) -> str:
         return SYSTEM_PROMPT.format(current_date=ctx['current_date'], workspace=WORKSPACE, iteration_limit=self.iteration_limit)

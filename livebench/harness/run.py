@@ -22,7 +22,8 @@ from pathlib import Path
 from livebench.harness import litellm_pin
 from livebench.harness.config import ModelConfig, RunConfig
 from livebench.harness.llm.litellm_model import LitellmModel
-from livebench.harness.loop import CONTEXT_ESTIMATOR_VERSION, GEMINI_PROMPT_WINDOW, AgentLoop, LoopStats, budget_for, fallback_turns
+from livebench.harness.loop import (CONTEXT_ESTIMATOR_VERSION, DEFAULT_WRAP_UP_TEXT, GEMINI_PROMPT_WINDOW, AgentLoop, LoopStats, budget_for,
+                                    fallback_turns)
 from livebench.harness.sandbox.client import SandboxClient
 from livebench.harness.sandbox.docker_backend import DockerSandboxBackend
 from livebench.harness.sandbox.k8s_backend import K8sSandboxBackend, SandboxSpec
@@ -373,8 +374,9 @@ def run_task(cfg: RunConfig, suite: Suite, task: TaskRecord, backend, write_lock
         model = LitellmModel(cfg.model, session_key=run_id, compact_threshold=compact_threshold)
         iteration_limit = suite.iteration_limit_for(task)
         loop = AgentLoop(model, suite.tools(sandbox, ctx), suite.system_prompt(task, ctx), iteration_limit,
-                         wrap_up_at=suite.wrap_up_at, transcript_cb=transcript_cb,
-                         supports_images=ctx['supports_images'], bare_text_reprompts=suite.bare_text_reprompts,
+                         wrap_up_at=suite.wrap_up_at_for(task), wrap_up_text=suite.wrap_up_text_for(task) or DEFAULT_WRAP_UP_TEXT,
+                         transcript_cb=transcript_cb,
+                         supports_images=ctx['supports_images'], bare_text_reprompts=suite.bare_text_reprompts, bare_text_nudge=suite.bare_text_nudge,
                          fresh_context_per_turn=suite.fresh_context_for(task),
                          budget=budget,
                          checkpoint_cb=ckpt.save, server_context_editing=bool(cfg.model.server_context_editing),

@@ -94,6 +94,7 @@ class Suite:
     uses_images: bool = False
     wrap_up_at: Optional[int] = None
     bare_text_reprompts: int = 0            # >0: nudge a bare-text (no-tool) turn to call `stop` or continue, instead of ending the run
+    bare_text_nudge: Optional[str] = None   # the nudge's wording when the suite's finishing tool is not `stop` (coding: submit_fix)
     # Environment variable naming the sandbox image this suite's pods run. A suite whose tasks need
     # a purpose-built image (a frozen repository with its test dependencies) overrides this, so the
     # image is pinned per-suite rather than globally.
@@ -128,6 +129,15 @@ class Suite:
         ppt 100, pdf 128, doc 100). The limit is RENDERED INTO the system prompt, so a suite-wide
         value would change the prompt text as well as the budget."""
         return self.iteration_limit
+
+    def wrap_up_at_for(self, task: TaskRecord) -> Optional[int]:
+        """The iteration at which the wrap-up message is sent. Defaults to the suite-wide `wrap_up_at`; a suite whose
+        tasks carry their own budget (coding) overrides it together with `iteration_limit_for`."""
+        return self.wrap_up_at
+
+    def wrap_up_text_for(self, task: TaskRecord) -> Optional[str]:
+        """The wrap-up message's wording; None keeps the loop's default (harness.loop.DEFAULT_WRAP_UP_TEXT)."""
+        return None
 
     def turn_wall_limit_for(self, task: TaskRecord) -> Optional[int]:
         """Opt-in per-turn wall-time limit in seconds (AgentLoop.turn_wall_limit_s); None, the default, is no limit."""

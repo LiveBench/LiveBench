@@ -1,5 +1,15 @@
 ## Changelog
 
+### 2026-12-16
+Changes that can move a score, in the harness of this repository:
+ - Server-side context editing (`server_context_editing`, Anthropic adaptive-thinking models): after a context cut the
+   loop measured the history, which still held thinking the request no longer carried, so the cut fired again while the
+   real request was far under the ceiling and removed much more than intended. The loop now measures and sizes a cut on
+   the request as it is sent. Runs with this setting on long tasks keep more of their context than before.
+ - Coding: a final summary written as a message instead of the `submit_fix` call is nudged with a message that names
+   `submit_fix` (a suite can now word its own nudge, `Suite.bare_text_nudge`, and its own wrap-up message,
+   `Suite.wrap_up_text_for`).
+
 ### 2026-12-01: LiveBench 2.0
 LiveBench 2.0 measures models as agents. A model gets a Linux sandbox, a fixed set of tools and a task, and works
 alone until it stops or runs out of turns; a grader then scores what it left behind. The categories are data analysis,
