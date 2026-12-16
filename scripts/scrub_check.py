@@ -44,6 +44,10 @@ ALLOW: dict[str, set[str]] = {
     'tasks/long_agentic/giftaid/baseline/baseline.tar.gz': {'board/'},   # its /api/dashboard/ route
     # A public DeepSeek API model id: the Responses API autodetect.
     'livebench/harness/config.py': {'deepseek-flash'},
+    # Example configs of models on the public leaderboard: their public names and API model ids.
+    'models/example-gpt-6.3-astra.json': {'gpt-6', 'astra'},
+    'models/example-deepseek-v4.1-flash-1214.json': {'deepseek-flash'},
+    'models/README.md': {'gpt-6', 'astra', 'GPT-6', 'Astra'},
 }
 # Whole lines exempt by pattern: the paper's published author list in the README's citation.
 ALLOW_LINES: dict[str, re.Pattern] = {'README.md': re.compile(r'^\s*author=\{')}
