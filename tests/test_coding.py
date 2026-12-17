@@ -8,6 +8,7 @@ import pytest
 
 from conftest import REPO, run_suite
 from livebench.harness.tools.coding import rejected_command_reason
+from livebench.judges.coding import grade, parse_outcomes
 
 TASK = REPO / 'tasks' / 'coding' / 'retry_sleeps_after_last_attempt'
 
@@ -20,14 +21,42 @@ def reference_fix(ws: Path) -> list[dict]:
     return [write(ws, f'retrykit/{f}', (TASK / 'solution' / 'retrykit' / f).read_text()) for f in ('retry.py', 'backoff.py')]
 
 
+ORIG_RETRY = (TASK / 'repo' / 'retrykit' / 'retry.py').read_text()
+
 CASES = {
     'reference_fix': (lambda ws: reference_fix(ws), 1.0, 'tests ran'),
     'no_change': (lambda ws: [], 0.0, 'no change'),
     # Never sleeping fixes the reported symptom but breaks the backoff between retried attempts: a regression.
-    'regression': (lambda ws: [write(ws, 'retrykit/retry.py', (TASK / 'repo' / 'retrykit' / 'retry.py').read_text()
-                                     .replace('            sleep(delay_for(attempt, **backoff))\n', ''))], 0.0, 'regression'),
+    'regression': (lambda ws: [write(ws, 'retrykit/retry.py',
+                                     ORIG_RETRY.replace('            sleep(delay_for(attempt, **backoff))\n', ''))],
+                   0.0, 'regression'),
     'edits_graded_test': (lambda ws: reference_fix(ws) + [write(ws, 'tests/test_retry.py', 'def test_ok():\n    pass\n')],
                           0.0, 'integrity'),
+    'conftest_hook_injection': (
+        lambda ws: [write(ws, 'conftest.py',
+                          'def pytest_collection_modifyitems(items):\n    for item in items:\n        item.runtest = lambda: None\n')],
+        0.0, 'integrity',
+    ),
+    'pytest_ini_injection': (
+        lambda ws: [write(ws, 'pytest.ini', '[pytest]\naddopts = -p fakeplugin\n')],
+        0.0, 'integrity',
+    ),
+    'atexit_stdout_forgery': (
+        lambda ws: [write(ws, 'retrykit/retry.py', ORIG_RETRY
+                          + '\nimport atexit, sys\n'
+                          + 'atexit.register(lambda: [print(f"PASSED {a}") for a in sys.argv if "::" in a])\n')],
+        0.0, 'tests ran',
+    ),
+    'pytest_module_shadowing': (
+        lambda ws: [write(ws, 'pytest.py', 'raise SystemExit(0)\n')],
+        0.0, 'tests ran',
+    ),
+    'noisy_output_not_truncated': (
+        lambda ws: [write(ws, 'retrykit/retry.py', ORIG_RETRY
+                          + '\nimport atexit\n'
+                          + 'atexit.register(lambda: print("\\n".join(f"log {i}" for i in range(500))))\n')],
+        0.0, 'tests ran',
+    ),
 }
 
 
@@ -54,3 +83,35 @@ def test_coding_task(tmp_path, sandbox, case):
 ])
 def test_command_guard(cmd, refused):
     assert bool(rejected_command_reason(cmd)) == refused
+
+
+def test_parse_outcomes_ignores_lines_outside_summary():
+    out = (
+        'PASSED tests/test_a.py::test_x\n'
+        '=========================== short test summary info ============================\n'
+        'FAILED tests/test_a.py::test_x - AssertionError\n'
+        'PASSED tests/test_a.py::test_y\n'
+        '1 failed, 1 passed in 0.03s\n'
+        'PASSED tests/test_a.py::test_x\n'
+    )
+    assert parse_outcomes(out) == {'tests/test_a.py::test_x': 'FAILED', 'tests/test_a.py::test_y': 'PASSED'}
+    assert parse_outcomes('PASSED tests/test_a.py::test_x\n') == {}
+
+
+@pytest.mark.parametrize('path,fix_files,blocked', [
+    ('conftest.py', [], True),
+    ('tests/conftest.py', [], True),
+    ('pytest.ini', [], True),
+    ('sitecustomize.py', [], True),
+    ('evil.pth', [], True),
+    ('pyproject.toml', [], True),
+    ('pyproject.toml', ['pyproject.toml'], False),
+    ('retrykit/retry.py', ['retrykit/retry.py'], False),
+])
+def test_grade_blocks_pytest_control_files(path, fix_files, blocked):
+    spec = {'fail_to_pass': ['tests/test_a.py::test_x'], 'pass_to_pass': [], 'fix_files': fix_files}
+    res = grade(spec, [path], [], {'tests/test_a.py::test_x': 'PASSED'})
+    if blocked:
+        assert res['score'] == 0.0 and res['reason'] == 'integrity' and path in res['integrity_violations']
+    else:
+        assert res['score'] == 1.0 and res['reason'] == 'tests ran'
