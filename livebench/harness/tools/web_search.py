@@ -2,8 +2,8 @@
 through the sandbox's own scrapeUrls endpoint. No auxiliary model is involved on either path, so
 the benchmarked model is the only model in the run.
 
-Provider is chosen by LIVEBENCH_SEARCH_PROVIDER (brave | serpapi | serper | exa | fixture; default brave) and
-keyed by BRAVE_API_KEY / SERPAPI_API_KEY / SERPER_API_KEY / EXA_API_KEY. `fixture` needs no key: it answers from the
+Provider is chosen by LIVEBENCH_SEARCH_PROVIDER (brave | serpapi | serper | exa | keenable | fixture; default brave) and
+keyed by BRAVE_API_KEY / SERPAPI_API_KEY / SERPER_API_KEY / EXA_API_KEY / KEENABLE_API_KEY. `fixture` needs no key: it answers from the
 JSON file named by LIVEBENCH_SEARCH_FIXTURE, for offline tests and frozen-corpus runs.
 
 Every URL the model was shown is logged in ctx (search_log, scrape_log), so a grader can tell a cited source the
@@ -113,6 +113,21 @@ class ExaProvider(SearchProvider):
         return hits
 
 
+class KeenableProvider(SearchProvider):
+    name = 'keenable'
+
+    def search(self, query, num_results, fresh):
+        # cards.keenable.ai URLs expire after a day, so they are left out of a scored run
+        body = {'query': query, 'max_results': num_results, 'disable_cards': True}
+        if fresh:
+            body['published_after'] = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=365)).strftime('%Y-%m-%d')
+        r = requests.post('https://api.keenable.ai/v1/search', json=body, timeout=SEARCH_TIMEOUT,
+                          headers={'X-API-Key': self.api_key, 'Content-Type': 'application/json',
+                                   'X-Keenable-Title': 'LiveBench'})
+        r.raise_for_status()
+        return [SearchHit(i.get('title') or '', i.get('url') or '', i.get('snippet') or '') for i in r.json().get('results') or []]
+
+
 class FixtureProvider(SearchProvider):
     """Search results from a JSON file: {"<query substring>": [{"title", "url", "snippet", "page"?}], "*": [...]}. The
     first key found (case-insensitively) in the query wins; "*" is the fallback. A hit with "page" is a frozen page:
@@ -142,7 +157,8 @@ def is_search_auth_failure(e: Exception) -> bool:
 
 
 PROVIDERS = {'brave': ('BRAVE_API_KEY', BraveProvider), 'serpapi': ('SERPAPI_API_KEY', SerpApiProvider),
-             'serper': ('SERPER_API_KEY', SerperProvider), 'exa': ('EXA_API_KEY', ExaProvider)}
+             'serper': ('SERPER_API_KEY', SerperProvider), 'exa': ('EXA_API_KEY', ExaProvider),
+             'keenable': ('KEENABLE_API_KEY', KeenableProvider)}
 
 
 def get_provider(name: str | None = None) -> SearchProvider:
