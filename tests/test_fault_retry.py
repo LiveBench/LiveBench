@@ -7,6 +7,8 @@ import json
 import threading
 from types import SimpleNamespace
 
+import pytest
+
 from livebench.harness import judge as J
 from livebench.harness import run as R
 from livebench.runners.base import Suite, TaskRecord
@@ -65,3 +67,42 @@ def test_no_retries_when_disabled(tmp_path, monkeypatch):
     rows = [R.run_task(cfg, None, tasks[0], None, lock)]
     rows, _ = R.retry_faulted(cfg, None, tasks, rows, None, lock, retries=0)
     assert rows[0]['finish_reason'] == 'env_fault' and J.judge_run(tmp_path, _Suite())['overall_score'] == 0.0
+
+
+@pytest.mark.parametrize('retries,second,expected', [(1, 'tool:stop', 100), (1, 'error', 0), (2, 'error', 100)])
+def test_suspended_retry_resumes_in_place(tmp_path, monkeypatch, retries, second, expected):
+    suite = _Suite()
+    monkeypatch.setattr(suite, 'load_tasks', lambda root: [TaskRecord(task_id='t', task_type='stub', request='')])
+    monkeypatch.setattr(R, 'get_suite', lambda name: suite)
+    monkeypatch.setattr(R, 'DockerSandboxBackend', lambda network: None)
+    monkeypatch.setattr(R.litellm_pin, '_STARTUP', {})
+    finish = _stub_run_task({'t': ['env_fault', second, 'tool:stop']})
+    run_dir = tmp_path / 'stub' / 'run'
+    checkpoint = run_dir / 't' / R.CHECKPOINT
+
+    def run_task(cfg, suite, task, backend, lock, resume=None, attempt=1):
+        if attempt == 2 and resume is None:
+            checkpoint.parent.mkdir()
+            checkpoint.write_text(json.dumps({'phase': 'loop', 'pod': 'retry-pod', 'model': cfg.model.record(),
+                                              'image': cfg.sandbox_image}))
+            return None
+        if resume:
+            assert attempt == 2 and resume['pod'] == 'retry-pod'
+            checkpoint.unlink()
+        return finish(cfg, suite, task, backend, lock, resume, attempt)
+
+    monkeypatch.setattr(R, 'run_task', run_task)
+    args = ['--suite', 'stub', '--model', '{"protocol":"openai","model":"stub"}', '--docker', '--image', 'test',
+            '--out', str(tmp_path), '--label', 'run', '--judge', '--fault-retries', str(retries),
+            '--allow-unpinned-litellm', 'test']
+    assert R.main(args) == R.RC_SUSPENDED
+    assert checkpoint.exists() and not (run_dir / 'eval.json').exists()
+    assert R.main([*args, '--resume', '--image', 'changed']) == R.RC_NOT_RESUMABLE
+    assert R.main([*args, '--resume']) == 0
+    assert not checkpoint.exists()
+    # The completed attempt (even an exhausted fault) must not be started again.
+    assert R.main([*args, '--resume']) == 0
+    rows = [json.loads(line) for line in (run_dir / 'results.jsonl').read_text().splitlines()]
+    assert [row['attempt'] for row in rows] == list(range(1, retries + 2))
+    assert json.loads((run_dir / 'eval.json').read_text())['overall_score'] == expected
+    assert (run_dir / 't.attempt1' / 'transcript.jsonl').read_text() == 'attempt 1\n'
