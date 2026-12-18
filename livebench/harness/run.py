@@ -502,19 +502,28 @@ def retry_faulted(cfg: RunConfig, suite: Suite, tasks: list[TaskRecord], rows: l
     of retries that suspended on a provider outage."""
     by_id = {t.task_id: t for t in tasks}
     n_suspended = 0
-    for attempt in range(2, retries + 2):
-        faulted = [r['task_id'] for r in rows if is_fault_row(r)]
+
+    def retry(row: dict) -> dict | None:
+        tid, attempt = row['task_id'], row['attempt']
+        logging.info(f'[{tid}] retrying after a fault (attempt {attempt + 1})')
+        (cfg.out_dir / tid).rename(cfg.out_dir / f'{tid}.attempt{attempt}')
+        return run_task(cfg, suite, by_id[tid], backend, lock, attempt=attempt + 1)
+
+    # Resumed tasks can be on different attempts. A suspended retry has no row yet: leave its live directory
+    # in place and take it out of this invocation's retry pool, just like a suspension on the first attempt.
+    latest = {r['task_id']: r for r in rows}
+    for _ in range(retries):
+        faulted = [r for r in latest.values() if is_fault_row(r) and r['attempt'] <= retries]
         if not faulted:
             break
-        logging.info(f'retrying {len(faulted)} task(s) that ended in a fault (attempt {attempt}): {", ".join(faulted)}')
-        for tid in faulted:
-            (cfg.out_dir / tid).rename(cfg.out_dir / f'{tid}.attempt{attempt - 1}')
         with ThreadPoolExecutor(max_workers=cfg.concurrency) as ex:
-            again = list(ex.map(lambda tid: run_task(cfg, suite, by_id[tid], backend, lock, attempt=attempt), faulted))
-        n_suspended += sum(1 for r in again if r is None)
-        redone = {r['task_id']: r for r in again if r is not None}
-        rows = [redone.get(r['task_id'], r) for r in rows]
-    return rows, n_suspended
+            for row, result in zip(faulted, ex.map(retry, faulted)):
+                if result is None:
+                    n_suspended += 1
+                    del latest[row['task_id']]
+                else:
+                    latest[row['task_id']] = result
+    return list(latest.values()), n_suspended
 
 
 def _suspend_if_provider_down(cfg: RunConfig, loop: AgentLoop, stats: LoopStats, ckpt: Checkpointer) -> None:
@@ -645,13 +654,24 @@ def main(argv=None):
                      f'not partial for: {", ".join(invalid)}')
         cfg.stop_after_turn = args.stop_after_turn
     resumes = {}
+    attempts = {}
     if args.resume:
-        # A resumed job reuses the run dir as it is: manifest.json and any finished rows stay, and only tasks with no row
-        # are continued. Every one of them needs a usable checkpoint; otherwise nothing is touched (exit RC_NOT_RESUMABLE)
-        # and the runner reruns the task from scratch under a new label.
+        # A completed attempt clears its checkpoint before appending its row. A checkpoint beside only
+        # fault rows belongs to the next attempt. A measured task or a fault with no checkpoint stays done.
         rows_path = out_dir / 'results.jsonl'
-        done_ids = {json.loads(ln).get('task_id') for ln in rows_path.read_text().splitlines() if ln.strip()} if rows_path.exists() else set()
-        tasks = [t for t in tasks if t.task_id not in done_ids]
+        if rows_path.exists():
+            done_ids = set()
+            with rows_path.open() as f:
+                for ln in f:
+                    if not ln.strip():
+                        continue
+                    row = json.loads(ln)
+                    tid = row['task_id']
+                    if is_fault_row(row) and (out_dir / tid / CHECKPOINT).exists():
+                        attempts[tid] = row.get('attempt', 1) + 1
+                    else:
+                        done_ids.add(tid)
+            tasks = [t for t in tasks if t.task_id not in done_ids]
         if not tasks:
             # The job finished generating before its runner died. Judge only if it never got that far: a second pass of
             # the LLM judges would re-sample a grade that was already given.
@@ -685,7 +705,8 @@ def main(argv=None):
                else DockerSandboxBackend(args.docker_network) if args.docker else None)
     lock = threading.Lock()
     with ThreadPoolExecutor(max_workers=cfg.concurrency) as ex:
-        rows = list(ex.map(lambda t: run_task(cfg, suite, t, backend, lock, resume=resumes.get(t.task_id)), tasks))
+        rows = list(ex.map(lambda t: run_task(cfg, suite, t, backend, lock, resume=resumes.get(t.task_id),
+                                              attempt=attempts.get(t.task_id, 1)), tasks))
     n_suspended = sum(1 for r in rows if r is None)
     rows = [r for r in rows if r is not None]
     rows, n_retry_suspended = retry_faulted(cfg, suite, tasks, rows, backend, lock, args.fault_retries)
