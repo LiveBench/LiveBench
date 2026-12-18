@@ -1,5 +1,9 @@
 ## Changelog
 
+### Unreleased
+ - Design: the PDF grader now withholds bar-ratio credit when qualifying bars are missing or their measured ratio
+   falls outside the configured tolerance. The content evidence floor also uses that corrected verdict.
+
 ### 2026-12-16
 Changes that can move a score, in the harness of this repository:
  - Server-side context editing (`server_context_editing`, Anthropic adaptive-thinking models): after a context cut the
