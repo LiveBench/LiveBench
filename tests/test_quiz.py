@@ -12,6 +12,8 @@ import pytest
 
 from conftest import REPO, fake_model
 
+from livebench.judges.v1.common import score_answer
+
 TR = json.loads((REPO / 'tasks/data_analysis/tablereformat/records.jsonl').read_text())['ground_truth']
 TR_ROWS = json.dumps(list(json.loads(TR).values()))                 # the same table as a list of records
 TR_WRONG = TR.replace('0.40387', '0.40378')                           # one transposed digit
@@ -45,3 +47,19 @@ def test_quiz_answer(tmp_path, suite, answer):
     again = [json.loads(ln) for ln in (run_dir / 'results.jsonl').read_text().splitlines()]
     assert [r['score'] for r in again] == [r['score'] for r in rows]
     assert (run_dir / 'results.jsonl.pre-regrade').exists()
+
+
+@pytest.mark.parametrize('release_date,prompt', [
+    ('2024-06-24', 'Please convert the Input Table from CSV format to HTML format.\nx\n1'),
+    ('2025-04-25', 'Source Format: CSV\nTarget Format: HTML\nx\n1'),
+])
+def test_quiz_grades_html_tables(release_date, prompt):
+    html = '<table><tr><th>x</th></tr><tr><td>1</td></tr></table>'
+    question = {
+        'task': 'tablereformat',
+        'livebench_release_date': release_date,
+        'turns': [prompt],
+        'ground_truth': html,
+    }
+    assert score_answer('tablereformat', question, html) == (1.0, None)
+    assert score_answer('tablereformat', question, html.replace('>1<', '>2<')) == (0.0, None)

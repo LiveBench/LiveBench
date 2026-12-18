@@ -22,6 +22,7 @@ dependencies = [
     "pillow",           # screenshot downscaling (livebench/harness/vision.py)
     "numpy",            # the v1 Data Analysis / Reasoning scorers (livebench/judges/v1)
     "pandas",           # the v1 tablejoin / tablereformat scorers
+    "lxml",             # pandas.read_html in the tablereformat scorer
     "pymupdf",          # reads and renders the design PDF on the runner (AGPL-3.0; see NOTICE)
 ]
 

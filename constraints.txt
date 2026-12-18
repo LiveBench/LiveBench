@@ -40,6 +40,7 @@ jmespath==1.1.0
 jsonschema==4.26.0
 jsonschema-specifications==2025.9.1
 kubernetes==37.0.1
+lxml==6.2.1
 MarkupSafe==3.0.4
 multidict==7.2.1
 networkx==3.7
