@@ -1,5 +1,9 @@
 ## Changelog
 
+### Unreleased
+ - Browser: after a text-only turn, the reminder now names `submit_answer` for tasks that request a reply
+   and reserves `stop` for changes that need no reply.
+
 ### 2026-12-16
 Changes that can move a score, in the harness of this repository:
  - Server-side context editing (`server_context_editing`, Anthropic adaptive-thinking models): after a context cut the

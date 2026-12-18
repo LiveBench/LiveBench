@@ -11,12 +11,14 @@ import json
 import re
 import shlex
 import tarfile
+from unittest.mock import Mock
 
 import pytest
 
 from conftest import REPO
 from scripts.scrub_check import PATTERN
-from livebench.harness.loop import LoopStats
+from livebench.harness.llm.litellm_model import AssistantTurn, ToolCall
+from livebench.harness.loop import AgentLoop, LoopStats
 from livebench.judges.browser import grade_bundle
 from livebench.runners.browser import FIXTURE_DATABASE_URL, BrowserSuite, app_dir_for
 
@@ -67,6 +69,21 @@ def bundle(answer, *, manifest=True, reset=True, actions=12, get_rows=40):
 def test_grading(answer, score):
     r = grade_bundle(bundle(answer))
     assert r.get('score') == score, r
+
+
+def test_bare_text_nudge_distinguishes_reporting_from_changes_only():
+    suite, ctx = BrowserSuite(), {}
+    model = Mock()
+    model.chat.side_effect = [
+        AssistantTurn(EXPECTED, [], None, {'role': 'assistant', 'content': EXPECTED}),
+        AssistantTurn('', [ToolCall('1', 'submit_answer', {'answer': EXPECTED})], None, {'role': 'assistant'}),
+    ]
+    loop = AgentLoop(model, suite.tools(None, ctx), 'sys', suite.iteration_limit,
+                     bare_text_reprompts=suite.bare_text_reprompts, bare_text_nudge=suite.bare_text_nudge)
+    stats = loop.run(REC['request'])
+    nudge = model.chat.call_args.args[0][-1]['content']
+    assert 'submit_answer' in nudge and 'stop only' in nudge
+    assert stats.finish_reason == 'tool:submit_answer' and ctx['answer'] == EXPECTED
 
 
 def test_grading_abstains_without_a_signal():

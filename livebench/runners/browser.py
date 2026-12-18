@@ -156,6 +156,10 @@ class BrowserSuite(Suite):
     # A text-only turn is nudged up to three times instead of ending the run (one model family writes ~3% of its tool
     # calls as plain text). The counter resets on any tool call.
     bare_text_reprompts = 3
+    bare_text_nudge = ('You ended your message without calling a tool. If you still need to act or verify, continue with '
+                       'the browser tools. When finished, call submit_answer with the requested reply if the task asks you '
+                       'to report anything, even if it also asks for changes. Call stop only if the task asks for changes '
+                       'and no reply.')
     # Every fixture is Next.js + Prisma + Postgres: without the per-task database every task fails at setup.
     needs_fixture_db = True
     # Node 22, Yarn 4.10 and the yarn global folder the fixtures' .yarnrc.yml names, plus the base image's browser:
