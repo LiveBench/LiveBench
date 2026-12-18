@@ -17,6 +17,7 @@ from livebench.harness.loop import (CLEAR_THINKING, CLEAR_TOOL_USES, ELIDED_STUB
 from livebench.harness.tools.base import Tool, ToolResult
 
 PNG = 'iVBORw0KGgo='
+DEFAULT_BUDGET = ContextBudget().at(30_000)
 
 
 class Turn:
@@ -63,7 +64,7 @@ class Done(Tool):
         return ToolResult(content='done', terminate=True)
 
 
-def _run(script, server, budget=ContextBudget().at(30_000), images=False):
+def _run(script, server, budget=DEFAULT_BUDGET, images=False):
     model = Model(script)
     loop = AgentLoop(model, [Read(None, {}), Shoot(None, {}), Done(None, {})], 'sys', len(script) + 2, supports_images=images,
                      budget=budget, server_context_editing=server)
