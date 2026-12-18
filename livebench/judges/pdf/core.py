@@ -256,7 +256,8 @@ def binary_core(spec, pdf):
         (positive if wb[0] else negative)['word_band'] = ok
     bp = core.get('bar_pair')
     if bp:
-        positive['bar_pair_to_scale'] = B.bar_pair_ratio_ok(doc, bp['pages'], bp['ratio'], bp['tol'])
+        passed, _ = B.bar_pair_ratio_ok(doc, bp['pages'], bp['ratio'], bp['tol'])
+        positive['bar_pair_to_scale'] = passed
     if core.get('circle_steps'):
         positive['circle_steps'] = len(B.circles_with_digits(doc)) >= core['circle_steps']
     for op in core.get('on_page', []):
@@ -342,8 +343,8 @@ def script_verify(kind, pdf, spec):
             return (not v), f'overlaps={v}'
         if kind == 'script:bar_ratio':
             bp = spec['binary_core']['bar_pair']
-            ok = B.bar_pair_ratio_ok(doc, bp['pages'], bp['ratio'], bp['tol'])
-            return bool(ok), f'bar_ratio_ok={ok}'
+            verdict = B.bar_pair_ratio_ok(doc, bp['pages'], bp['ratio'], bp['tol'])
+            return verdict[0], f'bar_ratio_ok={verdict}'
         if kind == 'script:page_fill':
             v = B.empty_pages(doc)
             return (not v), f'underfilled_pages={v}'

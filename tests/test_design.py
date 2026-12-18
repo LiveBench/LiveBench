@@ -16,7 +16,7 @@ import pytest
 
 from conftest import REPO, run_suite
 
-pytest.importorskip('fitz')
+fitz = pytest.importorskip('fitz')
 TASK = REPO / 'tasks/design/pdf_menu_v1'
 REQUEST = json.loads((TASK / 'records.jsonl').read_text().splitlines()[0])['request']
 FIXTURES = REPO / 'tests/fixtures'
@@ -183,3 +183,29 @@ def test_design_suite_end_to_end(tmp_path, sandbox, variant):
     else:
         assert 'no .pdf deliverable' in detail['reason']
     assert 'Sylvie' in sent and 'html_to_pdf' in sent
+
+
+@pytest.mark.parametrize('check', ['content', 'script'])
+@pytest.mark.parametrize('heights,expected', [
+    ((), False),
+    ((80, 100), False),
+    ((50, 100), True),
+])
+def test_bar_ratio_gates_content_and_script_verdict(tmp_path, check, heights, expected):
+    from livebench.judges.pdf import core
+
+    path = tmp_path / 'bars.pdf'
+    with fitz.open() as doc:
+        page = doc.new_page()
+        for x, height in zip((50, 100), heights):
+            page.draw_rect((x, 200 - height, x + 20, 200), color=None, fill=(0, 0, 1))
+        doc.save(path)
+
+    spec = {'binary_core': {'bar_pair': {'pages': [1], 'ratio': 0.5, 'tol': 0.01}, 'page_count': 1}}
+    if check == 'content':
+        assert core.binary_core(spec, path) == {'bar_pair_to_scale': expected, 'page_count': expected}
+    else:
+        passed, detail = core.script_verify('script:bar_ratio', path, spec)
+        assert passed is expected
+        ratio = min(heights) / max(heights) if heights else None
+        assert detail == f'bar_ratio_ok=({expected}, {ratio})'
