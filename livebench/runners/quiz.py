@@ -241,7 +241,9 @@ def regrade(suite: QuizSuite, tasks: list[TaskRecord], run_dir: Path) -> dict:
     results.jsonl, the per-question files and summary.json; the first regrade keeps the original as results.jsonl.pre-regrade."""
     by_id = {t.task_id: t for t in tasks}
     results_path = run_dir / 'results.jsonl'
-    rows = [json.loads(ln) for ln in results_path.read_text(encoding='utf-8').splitlines() if ln.strip()]
+    original = results_path.read_text(encoding='utf-8')
+    rows = [json.loads(ln) for ln in original.splitlines() if ln.strip()]
+    question_updates = {}
     changed = 0
     for r in rows:
         task = by_id.get(r['task_id'])
@@ -256,12 +258,15 @@ def regrade(suite: QuizSuite, tasks: list[TaskRecord], run_dir: Path) -> dict:
         if qfile.exists():
             q = json.loads(qfile.read_text(encoding='utf-8'))
             q['score'], q['eval_status'] = score, status
-            qfile.write_text(json.dumps(q, ensure_ascii=False, indent=1, default=str), encoding='utf-8')
+            question_updates[qfile] = json.dumps(q, ensure_ascii=False, indent=1, default=str)
+    summary = _summarize_rows(rows)
+    # Prepare every update before writing so an invalid row or question file leaves the run intact.
     backup = run_dir / 'results.jsonl.pre-regrade'
     if not backup.exists():
-        backup.write_text(results_path.read_text(encoding='utf-8'), encoding='utf-8')
+        backup.write_text(original, encoding='utf-8')
+    for qfile, updated in question_updates.items():
+        qfile.write_text(updated, encoding='utf-8')
     results_path.write_text(''.join(json.dumps(r, ensure_ascii=False, default=str) + '\n' for r in rows), encoding='utf-8')
-    summary = summarize(results_path)
     (run_dir / 'summary.json').write_text(json.dumps(summary, indent=1))
     return {**summary, 'changed': changed}
 
@@ -269,6 +274,10 @@ def regrade(suite: QuizSuite, tasks: list[TaskRecord], run_dir: Path) -> dict:
 def summarize(results_path: Path) -> dict:
     """Per-bank means and the category mean (the mean of the bank means, as the v1 board computes a category), in 0-100."""
     rows = [json.loads(ln) for ln in results_path.read_text(encoding='utf-8').splitlines() if ln.strip()]
+    return _summarize_rows(rows)
+
+
+def _summarize_rows(rows: list[dict]) -> dict:
     by_task: dict[str, list[float]] = {}
     for r in rows:
         by_task.setdefault(r['task'], []).append(float(r['score']))
