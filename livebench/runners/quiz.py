@@ -179,27 +179,37 @@ def run_quiz(model: ModelConfig, suite: QuizSuite, tasks: list[TaskRecord], out_
     cfg = request_config(model, max_tokens, temperature)
     out_dir.mkdir(parents=True, exist_ok=True)
     results_path = out_dir / 'results.jsonl'
+    start_path = out_dir / 'manifest.json'
+    model_record = cfg.record()
+    start = None
+    if results_path.exists() or start_path.exists():
+        if not resume:
+            raise ValueError(f'{out_dir}: quiz run already exists, use --resume or use a different --label')
+        if not start_path.exists():
+            raise ValueError(f'{out_dir}: quiz run has no manifest, use a different --label')
+        start = json.loads(start_path.read_text(encoding='utf-8'))
+        if start.get('model') != model_record:
+            raise ValueError(f'{out_dir}: quiz model or request settings differ, use a different --label')
     done = _done_ids(out_dir) if resume else set()
     tasks = [t for t in tasks if t.task_id not in done]
-    manifest = {'suite': suite.task_type, 'label': label, 'model': cfg.record(), 'tasks': [t.task_id for t in tasks],
+    manifest = {'suite': suite.task_type, 'label': label, 'model': model_record, 'tasks': [t.task_id for t in tasks],
                 'resumed_over': sorted(done), 'request': {'max_tokens': cfg.max_output_tokens, 'temperature': cfg.temperature,
                                                           'system_prompt': False}, 'litellm': lite, 'started_at': time.time()}
-    start_path = out_dir / 'manifest.json'
-    if resume and start_path.exists():
+    if start is not None:
         # Never overwrite the start manifest on a resume: this one goes next to it, and a litellm record that differs from
         # the start one is appended to it (litellm_resumes), as harness.run does.
         (out_dir / f'manifest.resume-{int(time.time())}.json').write_text(json.dumps(manifest, indent=1))
-        start = json.loads(start_path.read_text())
         if lite != start.get('litellm'):
             start.setdefault('litellm_resumes', []).append(lite)
             start_path.write_text(json.dumps(start, indent=1))
     else:
-        start_path.write_text(json.dumps(manifest, indent=1))
+        with start_path.open('x', encoding='utf-8') as stream:
+            json.dump(manifest, stream, indent=1)
     logging.info(f'run {label}: {len(tasks)} question(s), concurrency {concurrency}, out {out_dir}')
     lock = threading.Lock()
     # One model object per run: usage totals accumulate there; the per-row usage comes from the turn itself.
     llm = LitellmModel(cfg)
-    provenance = {'model': cfg.record(), 'run_label': label, 'request': manifest['request'], 'litellm': lite}
+    provenance = {'model': model_record, 'run_label': label, 'request': manifest['request'], 'litellm': lite}
 
     def one(task: TaskRecord) -> dict:
         stats = LoopStats()
@@ -351,8 +361,12 @@ def main(argv=None) -> int:
         return 4
     if lite.get('unpinned_override'):
         os.environ[litellm_pin.OVERRIDE_ENV] = lite['unpinned_override']   # LitellmModel's own check
-    run_quiz(model, suite, tasks, out_dir, label, concurrency=args.concurrency,
-             max_tokens=args.max_tokens, temperature=args.temperature, resume=args.resume)
+    try:
+        run_quiz(model, suite, tasks, out_dir, label, concurrency=args.concurrency,
+                 max_tokens=args.max_tokens, temperature=args.temperature, resume=args.resume)
+    except (ValueError, FileExistsError) as e:
+        print(f'error: {e}', file=sys.stderr)
+        return 2
     return 0
 
 
