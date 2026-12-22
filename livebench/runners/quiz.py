@@ -174,6 +174,8 @@ def answer_one(model, suite: QuizSuite, task: TaskRecord) -> dict:
 def run_quiz(model: ModelConfig, suite: QuizSuite, tasks: list[TaskRecord], out_dir: Path, label: str,
              concurrency: int = 1, max_tokens: Optional[int] = None, temperature: Optional[float] = None,
              resume: bool = False) -> list[dict]:
+    if concurrency < 1:
+        raise ValueError('concurrency must be at least 1')
     from livebench.harness.llm.litellm_model import LitellmModel
     lite = litellm_pin.check(what='livebench.runners.quiz')   # raises off the pin unless main() (or the caller) set the override
     cfg = request_config(model, max_tokens, temperature)
@@ -324,6 +326,8 @@ def main(argv=None) -> int:
         return 0
     if not args.model:
         ap.error('--model is required (unless --regrade)')
+    if args.concurrency < 1:
+        ap.error('--concurrency must be at least 1')
     logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
     for noisy in ('httpx', 'LiteLLM', 'urllib3'):
         logging.getLogger(noisy).setLevel(logging.WARNING)

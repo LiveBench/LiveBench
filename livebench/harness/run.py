@@ -580,6 +580,8 @@ def main(argv=None):
                     'thought signatures. Off by default; when on, manifest.json and each row\'s provenance record '
                     'context_estimator (the version). --count-thought-signatures is the earlier spelling, kept as an alias')
     args = ap.parse_args(argv)
+    if args.concurrency < 1 and not args.sandbox_url:
+        ap.error('--concurrency must be at least 1')
     logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
     for noisy in ('httpx', 'LiteLLM', 'urllib3', 'kubernetes'):
         logging.getLogger(noisy).setLevel(logging.WARNING)
