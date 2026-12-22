@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 
 from livebench.runners.base import Suite, get_suite, is_fault_row
@@ -27,13 +28,16 @@ def counted_rows(rows: list[dict]) -> dict[str, dict]:
 
 def judge_run(run_dir: Path, suite: Suite) -> dict:
     rows = [json.loads(ln) for ln in (run_dir / 'results.jsonl').read_text().splitlines() if ln.strip()]
-    per_task = {tid: suite.grade_row(row) for tid, row in counted_rows(rows).items()}
+    per_task = {}
+    for tid, row in counted_rows(rows).items():
+        score = suite.grade_row(row)
+        per_task[tid] = score if score is not None and math.isfinite(score) else None
     unmeasured = sorted(tid for tid, v in per_task.items() if v is None)
     out = {'suite': suite.task_type, 'n_tasks': len(per_task), 'unmeasured': unmeasured,
            'abstained_count': len(unmeasured),
            'overall_score': round(100 * sum(v or 0.0 for v in per_task.values()) / len(per_task), 2) if per_task else None,
            'per_task': per_task}
-    (run_dir / 'eval.json').write_text(json.dumps(out, indent=1))
+    (run_dir / 'eval.json').write_text(json.dumps(out, indent=1, allow_nan=False))
     return out
 
 
