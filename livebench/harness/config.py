@@ -207,12 +207,21 @@ class ModelConfig:
           <path>             a JSON file: a registry file (with `endpoints`, `#<endpoint>` allowed) or a plain config
           <json>             inline JSON of either shape
         """
-        name, _, endpoint = spec.partition('#')
-        p = Path(name)
-        if not p.exists() and re.fullmatch(r'[a-z0-9][a-z0-9.-]*', name) and (MODELS_DIR / f'{name}.json').exists():
-            p = MODELS_DIR / f'{name}.json'
-        text = p.read_text() if p.exists() else name
-        data = json.loads(text)
+        if spec.lstrip().startswith('{'):
+            # A '#' inside a JSON string is data. Only a suffix after the complete object selects an endpoint.
+            text = spec.lstrip()
+            data, end = json.JSONDecoder().raw_decode(text)
+            suffix = text[end:].lstrip()
+            if suffix and not suffix.startswith('#'):
+                raise json.JSONDecodeError('Extra data', text, end)
+            name, endpoint = 'inline JSON', suffix[1:]
+        else:
+            name, _, endpoint = spec.partition('#')
+            p = Path(name)
+            if not p.exists() and re.fullmatch(r'[a-z0-9][a-z0-9.-]*', name) and (MODELS_DIR / f'{name}.json').exists():
+                p = MODELS_DIR / f'{name}.json'
+            text = p.read_text() if p.exists() else name
+            data = json.loads(text)
         if 'endpoints' in data:
             return cls.from_registry(data, endpoint or None)
         if endpoint:
