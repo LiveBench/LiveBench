@@ -74,16 +74,21 @@ class QuizSuite(Suite):
         if not files:
             raise FileNotFoundError(f'{self.task_type}: no records under {path}')
         tasks = []
+        seen = set()
         for f in files:
             bank = f.parent.name
-            for line in f.read_text(encoding='utf-8').splitlines():
+            for line_number, line in enumerate(f.read_text(encoding='utf-8').splitlines(), start=1):
                 if not line.strip():
                     continue
                 rec = json.loads(line)
                 if rec.get('enabled') is False:
                     continue
+                task_id = f'{bank}/{rec["question_id"]}'
+                if task_id in seen:
+                    raise ValueError(f'{f}:{line_number}: duplicate quiz task ID {task_id!r}')
+                seen.add(task_id)
                 turns = list(rec['turns'])
-                t = TaskRecord(task_id=f'{bank}/{rec["question_id"]}', task_type=self.task_type, request=turns[0],
+                t = TaskRecord(task_id=task_id, task_type=self.task_type, request=turns[0],
                                category=rec.get('category', self.category), eval=None, raw=rec, turns=turns)
                 t.source = f
                 tasks.append(t)
