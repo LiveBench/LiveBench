@@ -11,6 +11,7 @@ import time
 import pytest
 
 from conftest import REPO, fake_model
+from livebench.runners.quiz import QuizSuite
 
 TR = json.loads((REPO / 'tasks/data_analysis/tablereformat/records.jsonl').read_text())['ground_truth']
 TR_ROWS = json.dumps(list(json.loads(TR).values()))                 # the same table as a list of records
@@ -28,6 +29,33 @@ def quiz(args, tmp_path):
     res = subprocess.run([sys.executable, '-m', 'livebench.runners.quiz', *args, '--allow-unpinned-litellm', 'test'],
                          cwd=REPO, env=env, capture_output=True, text=True, timeout=300)
     assert res.returncode == 0, res.stdout[-2000:] + res.stderr[-2000:]
+
+
+def test_quiz_rejects_duplicate_enabled_question_ids(tmp_path):
+    bank = tmp_path / 'bank'
+    bank.mkdir()
+    records = bank / 'records.jsonl'
+    rows = [
+        {'question_id': 7, 'turns': ['first question']},
+        {'question_id': 7, 'turns': ['disabled question'], 'enabled': False},
+        {'question_id': 7, 'turns': ['different question']},
+    ]
+    records.write_text('\n'.join(map(json.dumps, rows)), encoding='utf-8')
+    with pytest.raises(ValueError, match=r'records\.jsonl:3: duplicate quiz task ID .*bank/7'):
+        QuizSuite('reasoning').load_tasks(tmp_path, 'bank')
+
+
+def test_quiz_allows_the_same_question_id_in_different_banks(tmp_path):
+    row = {'question_id': 7, 'turns': ['question']}
+    for name in ('first', 'second'):
+        bank = tmp_path / name
+        bank.mkdir()
+        (bank / 'records.jsonl').write_text(
+            json.dumps(row) + '\n' + json.dumps({**row, 'enabled': False}) + '\n', encoding='utf-8'
+        )
+
+    tasks = QuizSuite('reasoning').load_tasks(tmp_path, '.')
+    assert [task.task_id for task in tasks] == ['first/7', 'second/7']
 
 
 @pytest.mark.parametrize('suite,answer', list(CASES))
