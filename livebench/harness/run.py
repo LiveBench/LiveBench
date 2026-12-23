@@ -630,6 +630,9 @@ def main(argv=None):
     # Only the base loader takes a task file; suites that override load_tasks keep their own signature.
     tasks = suite.load_tasks(REPO_ROOT, args.task_file) if args.task_file else suite.load_tasks(REPO_ROOT)
     if cfg.task_ids:
+        missing_ids = sorted(set(cfg.task_ids) - {t.task_id for t in tasks})
+        if missing_ids:
+            ap.error(f'unknown --task-id(s) for {args.suite}: {", ".join(missing_ids)}')
         tasks = [t for t in tasks if t.task_id in cfg.task_ids]
     if cfg.max_tasks:
         tasks = tasks[:cfg.max_tasks]
