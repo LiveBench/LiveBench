@@ -179,8 +179,8 @@ class Checkpointer:
     which attach() reads back from the pod). Atomic (tmp + rename). `phase` is where a resume picks up: 'loop' (inside a
     turn), 'boundary' (between turns: not resumable, a half-applied boundary cannot be told apart), 'finalize' (the
     conversation is over, grading is next). A ctx or history that does not round-trip through JSON disables it, with
-    one exception: ctx keys starting with '_' are runtime handles (a driver module, a client object) and are left out
-    when the suite rebuilds them in Suite.resume(). A suite that does not override resume() keeps the old rule.
+    the exception of runtime handles. The runner always reopens side sandboxes. Other '_' keys are left out only
+    when the suite rebuilds them in Suite.resume().
     The file is local working state: an orchestrator should never upload it and run_task deletes it when the task ends."""
 
     def __init__(self, task_dir: Path, suite: Suite, cfg: RunConfig):
@@ -204,7 +204,8 @@ class Checkpointer:
                                'pod': (self.ctx.get('sandbox') or {}).get('pod'), 'model': self.cfg.model.record(),
                                'image': self.cfg.sandbox_image, 'usage': self.model.total_usage,
                                'ctx': _to_json({k: v for k, v in self.ctx.items()
-                                                if k != 'out_dir' and not (self.drop_runtime and k.startswith('_'))}),
+                                                if k not in ('out_dir', '_side_sandboxes')
+                                                and not (self.drop_runtime and k.startswith('_'))}),
                                'loop': self.loop.state()},
                               ensure_ascii=False)
         except (TypeError, ValueError) as e:
