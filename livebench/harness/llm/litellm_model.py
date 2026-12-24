@@ -1002,6 +1002,8 @@ class LitellmModel:
                 turn.attempts_s = answered_s
                 return turn
             except Exception as e:  # noqa: BLE001 - classify below
+                # A compatibility resend can consume the last attempt before we reach the retryable check.
+                last_err = e
                 status = _provider_status(e)
                 if (self._tokens is not None and not reauthed
                         and (status == 401 or isinstance(e, litellm.exceptions.AuthenticationError))):
@@ -1033,7 +1035,6 @@ class LitellmModel:
                     kw['messages'] = _without_reasoning(kw['messages'])
                     continue
                 retryable = status in RETRYABLE_STATUS or isinstance(e, (litellm.exceptions.Timeout, litellm.exceptions.APIConnectionError, litellm.exceptions.RateLimitError, litellm.exceptions.ServiceUnavailableError, litellm.exceptions.InternalServerError))
-                last_err = e
                 elapsed = time.time() - started
                 if (status == 429 or isinstance(e, litellm.exceptions.RateLimitError)) and elapsed < CHAT_RETRY_BUDGET_S:
                     # A per-minute limit shared by every job of a run clears within a minute, which a few quick
