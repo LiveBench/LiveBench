@@ -1,5 +1,5 @@
 # Copyright LiveBench authors (https://github.com/LiveBench/LiveBench), derived from FastChat (lm-sys/FastChat).
-# Licensed under the Apache License, Version 2.0; see LICENSE and NOTICE. Modified: import paths only (see common.py).
+# Licensed under the Apache License, Version 2.0; see LICENSE and NOTICE. Modified: import paths and documentation.
 """LiveBench v1 grading, shared by the Data Analysis and Reasoning scorers.
 
 Two things live here, both carried over from the v1 harness (LiveBench/livebench) so that an answer graded in this repo
@@ -7,7 +7,7 @@ gets the number v1's `gen_ground_truth_judgment.py` gives it:
 
 1. `last_boxed_only_string`, `remove_boxed`, `levenshtein_distance`: `livebench/process_results/util.py`, verbatim. The
    per-task scorers under livebench/judges/v1/data_analysis/<task>/utils.py and livebench/judges/v1/reasoning/<task>/utils.py import them from
-   here (the only edit made to those files is that import line).
+   here. The tablereformat scorer also uses explicit checks so Python optimization cannot remove them.
 
 2. `score_answer`: the grading policy of `play_a_match_gt` (gen_ground_truth_judgment.py), for the active tasks of the two
    categories. Same order of operations as v1: strip `<think>...</think>`; an answer whose eval_status is api_error or

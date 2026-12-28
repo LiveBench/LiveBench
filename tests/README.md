@@ -13,6 +13,7 @@ python -m pytest
 | `test_server.py` | The sandbox API contract (`sandbox/server.py`) |
 | `test_e2e_demo.py` | The whole stack on the demo suite: CLI, loop, model layer, tools, grading |
 | `test_quiz.py` | data_analysis and reasoning through `livebench.runners.quiz`, including `--regrade` |
+| `test_tablereformat_optimized.py` | Table grading with and without Python optimization (`-O`) |
 | `test_coding.py` | The coding suite: the reference fix scores 1; no change, a regression or an edited test scores 0 |
 | `test_browser.py` | The browser fixture's pins, the grader, and the suite's setup and grading flow |
 | `test_design.py` | The PDF grader on real documents (`fixtures/`), and the suite end to end |
