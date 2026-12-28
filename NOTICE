@@ -4,7 +4,7 @@ Copyright 2026 the LiveBench open harness authors.
 This product includes software developed by the LiveBench authors
 (https://github.com/LiveBench/LiveBench), licensed under the Apache License, Version 2.0:
   - judges/v1/: the v1 Data Analysis and Reasoning scorers, carried over from
-    livebench/process_results/ with import-path edits only.
+    livebench/process_results/ with import-path edits and explicit tablereformat checks for optimized Python.
 tasks/data_analysis/tablereformat and tasks/reasoning/spatial are question rows, verbatim, from the public
 LiveBench datasets on Hugging Face (huggingface.co/datasets/livebench/data_analysis and livebench/reasoning).
 LiveBench in turn derives from FastChat (https://github.com/lm-sys/FastChat), Apache License 2.0.

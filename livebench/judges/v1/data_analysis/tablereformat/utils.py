@@ -1,5 +1,5 @@
 # Copyright LiveBench authors (https://github.com/LiveBench/LiveBench), derived from FastChat (lm-sys/FastChat).
-# Licensed under the Apache License, Version 2.0; see LICENSE and NOTICE. Modified: import paths only (see common.py).
+# Licensed under the Apache License, Version 2.0; see LICENSE and NOTICE. Modified: keep grading checks under python -O.
 import json
 import traceback
 import pandas as pd
@@ -203,10 +203,10 @@ def check_table_reformat(output_format, llm_df, gt_df, debug=False):
         llm_df.columns = [s.strip() for s in llm_df.columns]
         if 'index' in llm_df.columns:
             llm_df = llm_df.drop(columns=['index'])
-        assert len(llm_df) == len(gt_df), f"DataFrame Length does not match, {len(llm_df)} (LLM) vs {len(gt_df)} (Ground Truth)"
-        assert list(sorted(llm_df.columns)) == list(sorted(gt_df.columns)), f"Columns do not match:\n{sorted(llm_df.columns)} (LLM)\n{sorted(gt_df.columns)} (Ground Truth)"
-        # for test_col in llm_df.columns:
-        #     assert sorted(llm_df[test_col].tolist()) == sorted(gt_df[test_col].tolist()), f"Column content {test_col} does not match"
+        if len(llm_df) != len(gt_df):
+            raise AssertionError(f"DataFrame Length does not match, {len(llm_df)} (LLM) vs {len(gt_df)} (Ground Truth)")
+        if sorted(llm_df.columns) != sorted(gt_df.columns):
+            raise AssertionError(f"Columns do not match:\n{sorted(llm_df.columns)} (LLM)\n{sorted(gt_df.columns)} (Ground Truth)")
         for i in range(len(llm_df)):
             for key in llm_df.columns:
                 llm_val = llm_df.iloc[i][key]
@@ -221,13 +221,18 @@ def check_table_reformat(output_format, llm_df, gt_df, debug=False):
                         llm_val = float(llm_val)
                         gt_val = float(gt_val)
                     except:
-                        assert str(llm_val).strip() == str(gt_val).strip(), f"Mismatched types of values {llm_val} (LLM) vs {gt_val} (Ground Truth) for key {key} in row {i}"
+                        if str(llm_val).strip() != str(gt_val).strip():
+                            raise AssertionError(f"Mismatched types of values {llm_val} (LLM) vs {gt_val} (Ground Truth) "
+                                                 f"for key {key} in row {i}")
                         continue
                     if math.isnan(llm_val) and math.isnan(gt_val):
                         continue
-                    assert abs(llm_val - gt_val) < 1e-6, f"Unequal float values {llm_val} (LLM) vs {gt_val} (Ground Truth) for key {key} in row {i}"
-                else:
-                    assert llm_val == gt_val, f"Value {llm_val} (LLM) vs {gt_val} (Ground Truth) for key {key} in row {i}"
+                    # Negate the acceptance test: a NaN difference would also fail >=.
+                    if not (abs(llm_val - gt_val) < 1e-6):
+                        raise AssertionError(f"Unequal float values {llm_val} (LLM) vs {gt_val} (Ground Truth) "
+                                             f"for key {key} in row {i}")
+                elif llm_val != gt_val:
+                    raise AssertionError(f"Value {llm_val} (LLM) vs {gt_val} (Ground Truth) for key {key} in row {i}")
     except AssertionError as e:
         if debug:
             print(e)
