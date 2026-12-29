@@ -1,5 +1,5 @@
 # Copyright LiveBench authors (https://github.com/LiveBench/LiveBench), derived from FastChat (lm-sys/FastChat).
-# Licensed under the Apache License, Version 2.0; see LICENSE and NOTICE. Modified: import paths only (see common.py).
+# Licensed under the Apache License, Version 2.0; see LICENSE and NOTICE. Modified: imports and multiline solution parsing.
 
 import re
 from livebench.judges.v1.common import last_boxed_only_string, remove_boxed
@@ -59,11 +59,15 @@ def zebra_puzzle_process_results(ground_truth: str, llm_answer: str, debug=False
 
     ground_truth = ground_truth.split(',')
 
-    # extract text from <solution></solution> tags
-    solution_matches = re.findall(r'<solution>(.*?)</solution>', llm_answer)
+    # Split at each opening tag so a stray one cannot consume a later multiline solution.
+    solution_matches = []
+    for block in llm_answer.split('<solution>')[1:]:
+        answer, closing_tag, _ = block.partition('</solution>')
+        if closing_tag:
+            solution_matches.append(answer)
 
     if len(solution_matches) == 0:
-        solution_matches = re.findall(r'</solution>(.*?)</solution>', llm_answer)
+        solution_matches = re.findall(r'</solution>(.*?)</solution>', llm_answer, re.DOTALL)
 
     
     allow_boxed = True
