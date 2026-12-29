@@ -1,5 +1,5 @@
 # Copyright LiveBench authors (https://github.com/LiveBench/LiveBench), derived from FastChat (lm-sys/FastChat).
-# Licensed under the Apache License, Version 2.0; see LICENSE and NOTICE. Modified: import paths only (see common.py).
+# Licensed under the Apache License, Version 2.0; see LICENSE and NOTICE. Modified: import paths and coordinate parsing.
 import re
 
 
@@ -19,7 +19,7 @@ def logic_with_navigation_process_results(ground_truth: list, llm_answer: str, d
     parsed_answer = None
 
     # Extract text from <solution></solution> tags
-    solution_matches = re.findall(r'<solution>(.*?)</solution>', llm_answer, re.DOTALL | re.IGNORECASE)
+    solution_matches = re.findall(r"<solution>(.*?)</solution>", llm_answer, re.DOTALL | re.IGNORECASE)
 
     if len(solution_matches) > 0:
         # Take the last solution tag
@@ -27,7 +27,7 @@ def logic_with_navigation_process_results(ground_truth: list, llm_answer: str, d
 
         # Try to parse coordinates from various formats
         # Format 1: (x, y) or (x,y)
-        coord_match = re.search(r'\(\s*(-?\d+)\s*,\s*(-?\d+)\s*\)', solution_text)
+        coord_match = re.search(r"\(\s*(-?\d+)\s*,\s*(-?\d+)\s*\)", solution_text)
         if coord_match:
             try:
                 x = int(coord_match.group(1))
@@ -38,7 +38,8 @@ def logic_with_navigation_process_results(ground_truth: list, llm_answer: str, d
 
         # Format 2: x, y (without parentheses)
         if parsed_answer is None:
-            coord_match = re.search(r'(-?\d+)\s*,\s*(-?\d+)', solution_text)
+            # Don't match the tail of a decimal x or the start of a decimal y. Allow a trailing full stop.
+            coord_match = re.search(r"(?<![\d.-])(-?\d+)\s*,\s*(-?\d+)(?!\d|\.\d)", solution_text)
             if coord_match:
                 try:
                     x = int(coord_match.group(1))
