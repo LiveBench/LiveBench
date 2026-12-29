@@ -1188,6 +1188,9 @@ class LitellmModel:
             raw_args = tc.function.arguments or ''
             try:
                 args = json.loads(raw_args) if raw_args else {}
+                # Scalars and arrays parse as JSON but cannot be used as named tool arguments.
+                if not isinstance(args, dict):
+                    raise ValueError('expected a JSON object for tool arguments')
                 replay_args.append(raw_args or '{}')
             except ValueError:
                 args = {'__malformed_json__': raw_args}
