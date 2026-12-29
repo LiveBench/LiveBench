@@ -166,6 +166,11 @@ class Tool:
                 return (f'parameter {name!r}[{i}] is missing required key(s): '
                         f'{", ".join(absent)}. Each entry needs: {", ".join(required)}. '
                         f'Got keys: {", ".join(sorted(entry)) or "(none)"}')
+            # A null old_str would otherwise trigger a whole-file overwrite just like an empty string.
+            for key in required:
+                prop = items.get("properties", {}).get(key)
+                if isinstance(prop, dict) and prop.get("type") == "string" and not isinstance(entry[key], str):
+                    return f"parameter {name!r}[{i}].{key} must be a string, got {type(entry[key]).__name__}"
         return None
 
     def run(self, params: dict) -> ToolResult:
