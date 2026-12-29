@@ -1,5 +1,5 @@
 # Copyright LiveBench authors (https://github.com/LiveBench/LiveBench), derived from FastChat (lm-sys/FastChat).
-# Licensed under the Apache License, Version 2.0; see LICENSE and NOTICE. Modified: import paths only (see common.py).
+# Licensed under the Apache License, Version 2.0; see LICENSE and NOTICE. Modified: import paths and solution type check.
 import re
 import json
 
@@ -46,7 +46,7 @@ def consecutive_events_process_results(ground_truth, llm_answer, debug=False):
     # Extract solution from LLM response
     predicted = extract_solution_from_response(llm_answer)
     
-    if predicted is None:
+    if not isinstance(predicted, list):
         if debug:
             print("Could not extract solution from LLM response")
             print("END OF OUTPUT:", llm_answer[-min(500, len(llm_answer)):])
