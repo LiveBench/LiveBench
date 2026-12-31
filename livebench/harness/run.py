@@ -21,6 +21,7 @@ from pathlib import Path
 
 from livebench.harness import litellm_pin
 from livebench.harness.config import ModelConfig, RunConfig
+from livebench.harness.judge import iter_result_rows
 from livebench.harness.llm.litellm_model import LitellmModel
 from livebench.harness.loop import (CONTEXT_ESTIMATOR_VERSION, DEFAULT_WRAP_UP_TEXT, GEMINI_PROMPT_WINDOW, AgentLoop, LoopStats, budget_for,
                                     fallback_turns)
@@ -650,7 +651,7 @@ def main(argv=None):
         # are continued. Every one of them needs a usable checkpoint; otherwise nothing is touched (exit RC_NOT_RESUMABLE)
         # and the runner reruns the task from scratch under a new label.
         rows_path = out_dir / 'results.jsonl'
-        done_ids = {json.loads(ln).get('task_id') for ln in rows_path.read_text().splitlines() if ln.strip()} if rows_path.exists() else set()
+        done_ids = {row.get('task_id') for row in iter_result_rows(rows_path)} if rows_path.exists() else set()
         tasks = [t for t in tasks if t.task_id not in done_ids]
         if not tasks:
             # The job finished generating before its runner died. Judge only if it never got that far: a second pass of
