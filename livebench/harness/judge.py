@@ -10,12 +10,22 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections.abc import Iterable, Iterator
 from pathlib import Path
 
 from livebench.runners.base import Suite, get_suite, is_fault_row
 
 
-def counted_rows(rows: list[dict]) -> dict[str, dict]:
+def iter_result_rows(path: Path) -> Iterator[dict]:
+    # The writer uses ensure_ascii=False. str.splitlines() also splits on
+    # Unicode separators that can occur inside a JSON string.
+    with path.open(encoding='utf-8') as rows:
+        for line in rows:
+            if line.strip():
+                yield json.loads(line)
+
+
+def counted_rows(rows: Iterable[dict]) -> dict[str, dict]:
     """Per task, the row that counts: the first attempt that did not fault, else the last attempt."""
     out: dict[str, dict] = {}
     for row in rows:
@@ -26,7 +36,7 @@ def counted_rows(rows: list[dict]) -> dict[str, dict]:
 
 
 def judge_run(run_dir: Path, suite: Suite) -> dict:
-    rows = [json.loads(ln) for ln in (run_dir / 'results.jsonl').read_text().splitlines() if ln.strip()]
+    rows = iter_result_rows(run_dir / 'results.jsonl')
     per_task = {tid: suite.grade_row(row) for tid, row in counted_rows(rows).items()}
     unmeasured = sorted(tid for tid, v in per_task.items() if v is None)
     out = {'suite': suite.task_type, 'n_tasks': len(per_task), 'unmeasured': unmeasured,

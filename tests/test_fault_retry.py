@@ -65,3 +65,13 @@ def test_no_retries_when_disabled(tmp_path, monkeypatch):
     rows = [R.run_task(cfg, None, tasks[0], None, lock)]
     rows, _ = R.retry_faulted(cfg, None, tasks, rows, None, lock, retries=0)
     assert rows[0]['finish_reason'] == 'env_fault' and J.judge_run(tmp_path, _Suite())['overall_score'] == 0.0
+
+
+def test_unicode_line_separators_in_result_rows(tmp_path):
+    # The harness writes model text with ensure_ascii=False.
+    rows = [{'task_id': 'one', 'finish_reason': 'error', 'score': None, 'error': 'first\u2028second'},
+            {'task_id': 'one', 'finish_reason': 'tool:stop', 'score': 1.0, 'answer': 'a\u0085b\u2029c'}]
+    path = tmp_path / 'results.jsonl'
+    path.write_text('\n\n'.join(json.dumps(row, ensure_ascii=False) for row in rows), encoding='utf-8')
+
+    assert J.judge_run(tmp_path, _Suite())['per_task'] == {'one': 1.0}
